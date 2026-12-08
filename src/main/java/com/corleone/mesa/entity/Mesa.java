@@ -32,6 +32,7 @@ public class Mesa {
     private StatusMesa status = StatusMesa.LIVRE;
 
     @Column(name = "mes_ativo")
+    @Builder.Default
     private Boolean ativo = true;
 
     @Column(name = "mes_dt_criacao")
