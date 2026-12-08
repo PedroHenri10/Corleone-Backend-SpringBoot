@@ -53,7 +53,7 @@ public class MesaService {
 
         Mesa mesa = validator.validarMesa(id);
 
-        validator.validarMesaAtiva(mesa);
+        validator.validarPodeAtualizar(mesa);
 
         validator.validarNumeroDuplicado(request.getNumero(), id);
 
@@ -101,8 +101,7 @@ public class MesaService {
 
         Mesa mesa = validator.validarMesa(id);
 
-        validator.validarMesaAtiva(mesa);
-        validator.validarMesaLivre(mesa);
+        validator.validarPodeAbrir(mesa);
 
         mesa.setStatus(StatusMesa.OCUPADA);
         mesa.setDataAtualizacao(LocalDateTime.now(DateUtils.BR_ZONE));
@@ -116,8 +115,7 @@ public class MesaService {
 
         Mesa mesa = validator.validarMesa(id);
 
-        validator.validarMesaAtiva(mesa);
-        validator.validarMesaOcupada(mesa);
+        validator.validarPodeFechar(mesa);
 
         mesa.setStatus(StatusMesa.LIVRE);
         mesa.setDataAtualizacao(LocalDateTime.now(DateUtils.BR_ZONE));
@@ -131,8 +129,7 @@ public class MesaService {
 
         Mesa mesa = validator.validarMesa(id);
 
-        validator.validarMesaAtiva(mesa);
-        validator.validarMesaLivre(mesa);
+        validator.validarPodeReservar(mesa);
 
         mesa.setStatus(StatusMesa.RESERVADA);
         mesa.setDataAtualizacao(LocalDateTime.now(DateUtils.BR_ZONE));
@@ -146,8 +143,7 @@ public class MesaService {
 
         Mesa mesa = validator.validarMesa(id);
 
-        validator.validarMesaAtiva(mesa);
-        validator.validarMesaReservada(mesa);
+        validator.validarPodeCancelarReserva(mesa);
 
         mesa.setStatus(StatusMesa.LIVRE);
         mesa.setDataAtualizacao(LocalDateTime.now(DateUtils.BR_ZONE));

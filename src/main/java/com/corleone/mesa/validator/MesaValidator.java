@@ -12,10 +12,12 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class MesaValidator {
+
     private final MesaRepository repository;
 
     public Mesa validarMesa(Integer id) {
-        return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(ErrorEnum.MESA_NAO_ENCONTRADA));
+        return repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorEnum.MESA_NAO_ENCONTRADA));
     }
 
     public void validarNumeroDuplicado(Integer numero) {
@@ -36,19 +38,34 @@ public class MesaValidator {
         }
     }
 
-    public void validarMesaLivre(Mesa mesa) {
+    public void validarPodeAtualizar(Mesa mesa) {
+        validarMesaAtiva(mesa);
+    }
+
+    public void validarPodeAbrir(Mesa mesa) {
+        validarMesaLivre(mesa);
+    }
+
+    public void validarPodeReservar(Mesa mesa) {
+        validarMesaLivre(mesa);
+    }
+
+    private void validarMesaLivre(Mesa mesa) {
+        validarMesaAtiva(mesa);
         if (mesa.getStatus() != StatusMesa.LIVRE) {
             throw new BusinessException(ErrorEnum.MESA_NAO_DISPONIVEL);
         }
     }
 
-    public void validarMesaOcupada(Mesa mesa) {
+    public void validarPodeFechar(Mesa mesa) {
+        validarMesaAtiva(mesa);
         if (mesa.getStatus() != StatusMesa.OCUPADA) {
             throw new BusinessException(ErrorEnum.MESA_NAO_OCUPADA);
         }
     }
 
-    public void validarMesaReservada(Mesa mesa) {
+    public void validarPodeCancelarReserva(Mesa mesa) {
+        validarMesaAtiva(mesa);
         if (mesa.getStatus() != StatusMesa.RESERVADA) {
             throw new BusinessException(ErrorEnum.MESA_NAO_RESERVADA);
         }
