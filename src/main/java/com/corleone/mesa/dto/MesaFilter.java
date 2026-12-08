@@ -9,19 +9,21 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Schema(description = "DTO utilizado para filtros de pesquisa de mesas")
+@Schema(description = "Filtros de pesquisa de mesas. Todos os campos são opcionais.")
 public class MesaFilter {
 
-    @Schema(description = "Número da mesa", example = "10")
+    @Schema(description = "Número exato da mesa.", example = "10")
     private Integer numero;
 
-    @Schema(description = "Capacidade da mesa", example = "4")
+    @Schema(description = "Capacidade exata da mesa.", example = "4")
     private Integer capacidade;
 
-    @Schema(description = "Status da mesa", example = "LIVRE")
+    @Schema(description = "Status da mesa.", example = "LIVRE")
     private StatusMesa status;
 
-    @Schema(description = "Indica se a mesa está ativa", example = "true")
+    @Schema(
+            description = "Situação da mesa. Omitido ou ausente: apenas ativas. true: apenas ativas. false: apenas inativas.",
+            example = "true"
+    )
     private Boolean ativo;
-
 }
