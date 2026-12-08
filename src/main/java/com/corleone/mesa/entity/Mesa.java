@@ -27,14 +27,17 @@ public class Mesa {
     private Integer capacidade;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "mes_status")
+    @Column(name = "mes_status", nullable = false)
     @Builder.Default
     private StatusMesa status = StatusMesa.LIVRE;
 
-    @Column(name = "mes_ativo")
+    @Column(name = "mes_ativo", nullable = false)
     @Builder.Default
     private Boolean ativo = true;
 
-    @Column(name = "mes_dt_criacao")
+    @Column(name = "mes_dt_criacao", nullable = false)
     private LocalDateTime dataCriacao;
+
+    @Column(name = "mes_dt_atualizacao", nullable = false)
+    private LocalDateTime dataAtualizacao;
 }

@@ -31,4 +31,7 @@ public class MesaResponse {
 
     @Schema(description = "Data de criação da mesa.", example = "2026-12-08T09:00:00")
     private LocalDateTime dataCriacao;
+
+    @Schema(description = "Data da última atualização da mesa.", example = "2026-12-08T09:30:00")
+    private LocalDateTime dataAtualizacao;
 }

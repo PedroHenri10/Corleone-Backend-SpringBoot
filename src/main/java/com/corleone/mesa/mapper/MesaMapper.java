@@ -17,6 +17,7 @@ public interface MesaMapper {
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "ativo", ignore = true)
     @Mapping(target = "dataCriacao", ignore = true)
+    @Mapping(target = "dataAtualizacao", ignore = true)
     Mesa toEntity(MesaRequest request);
 
     MesaResponse toResponse(Mesa mesa);
@@ -28,5 +29,6 @@ public interface MesaMapper {
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "ativo", ignore = true)
     @Mapping(target = "dataCriacao", ignore = true)
+    @Mapping(target = "dataAtualizacao", ignore = true)
     void updateEntity(@MappingTarget Mesa mesa, MesaRequest request);
 }

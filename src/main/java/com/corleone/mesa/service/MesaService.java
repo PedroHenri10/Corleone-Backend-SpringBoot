@@ -37,8 +37,12 @@ public class MesaService {
         validator.validarNumeroDuplicado(request.getNumero());
 
         Mesa mesa = mapper.toEntity(request);
+        LocalDateTime agora = LocalDateTime.now(DateUtils.BR_ZONE);
 
-        mesa.setDataCriacao(LocalDateTime.now(DateUtils.BR_ZONE));
+        mesa.setStatus(StatusMesa.LIVRE);
+        mesa.setAtivo(true);
+        mesa.setDataCriacao(agora);
+        mesa.setDataAtualizacao(agora);
 
         mesa = repository.save(mesa);
 
@@ -54,6 +58,7 @@ public class MesaService {
         validator.validarNumeroDuplicado(request.getNumero(), id);
 
         mapper.updateEntity(mesa, request);
+        mesa.setDataAtualizacao(LocalDateTime.now(DateUtils.BR_ZONE));
 
         mesa = repository.save(mesa);
 
@@ -87,6 +92,7 @@ public class MesaService {
         validator.validarPodeDesativar(mesa);
 
         mesa.setAtivo(false);
+        mesa.setDataAtualizacao(LocalDateTime.now(DateUtils.BR_ZONE));
 
         repository.save(mesa);
     }
@@ -99,6 +105,7 @@ public class MesaService {
         validator.validarMesaLivre(mesa);
 
         mesa.setStatus(StatusMesa.OCUPADA);
+        mesa.setDataAtualizacao(LocalDateTime.now(DateUtils.BR_ZONE));
 
         mesa = repository.save(mesa);
 
@@ -113,6 +120,7 @@ public class MesaService {
         validator.validarMesaOcupada(mesa);
 
         mesa.setStatus(StatusMesa.LIVRE);
+        mesa.setDataAtualizacao(LocalDateTime.now(DateUtils.BR_ZONE));
 
         mesa = repository.save(mesa);
 
@@ -127,6 +135,7 @@ public class MesaService {
         validator.validarMesaLivre(mesa);
 
         mesa.setStatus(StatusMesa.RESERVADA);
+        mesa.setDataAtualizacao(LocalDateTime.now(DateUtils.BR_ZONE));
 
         mesa = repository.save(mesa);
 
@@ -141,6 +150,7 @@ public class MesaService {
         validator.validarMesaReservada(mesa);
 
         mesa.setStatus(StatusMesa.LIVRE);
+        mesa.setDataAtualizacao(LocalDateTime.now(DateUtils.BR_ZONE));
 
         mesa = repository.save(mesa);
 
