@@ -31,7 +31,7 @@ public class MesaValidator {
     }
 
     public void validarMesaAtiva(Mesa mesa) {
-        if (Boolean.FALSE.equals(mesa.getAtivo())) {
+        if (!Boolean.TRUE.equals(mesa.getAtivo())) {
             throw new BusinessException(ErrorEnum.MESA_INATIVA);
         }
     }
