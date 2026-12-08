@@ -15,10 +15,13 @@ import com.corleone.shared.enums.StatusMesa;
 import com.corleone.shared.util.DateUtils;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -64,12 +67,17 @@ public class MesaService {
         return mapper.toResponse(mesa);
     }
 
-    public List<MesaResumoResponse> listar(MesaFilter filter) {
+    public Page<MesaResumoResponse> listar(MesaFilter filter, Pageable pageable) {
+        Pageable paginacao = pageable.getSort().isSorted()
+                ? pageable
+                : PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                Sort.by("numero").ascending()
+        );
 
-        return repository.findAll(MesaSpecification.filtro(filter))
-                .stream()
-                .map(mapper::toResumoResponse)
-                .toList();
+        return repository.findAll(MesaSpecification.filtro(filter), paginacao)
+                .map(mapper::toResumoResponse);
     }
 
     public void desativar(Integer id) {

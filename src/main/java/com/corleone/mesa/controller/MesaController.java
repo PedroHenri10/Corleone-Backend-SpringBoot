@@ -8,12 +8,13 @@ import com.corleone.mesa.dto.MesaResumoResponse;
 import com.corleone.mesa.service.MesaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/v1/api/mesas")
@@ -39,8 +40,9 @@ public class MesaController implements MesaApi {
     @Override
     @GetMapping
     @PreAuthorize("hasAuthority('MESA_VISUALIZAR')")
-    public ResponseEntity<List<MesaResumoResponse>> listar(MesaFilter filtro) {
-        return ResponseEntity.ok(mesaService.listar(filtro));
+    public ResponseEntity<Page<MesaResumoResponse>> listar(@ParameterObject MesaFilter filtro,
+                                                           @ParameterObject Pageable pageable) {
+        return ResponseEntity.ok(mesaService.listar(filtro, pageable));
     }
 
     @Override

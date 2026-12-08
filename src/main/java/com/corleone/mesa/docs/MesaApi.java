@@ -6,14 +6,14 @@ import com.corleone.mesa.dto.MesaResponse;
 import com.corleone.mesa.dto.MesaResumoResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
-
-import java.util.List;
 
 @Tag(name = "Mesa", description = "Gerenciamento de Mesas do sistema.")
 public interface MesaApi {
@@ -40,14 +40,13 @@ public interface MesaApi {
     )
     ResponseEntity<MesaResponse> buscarPorId(@Parameter(description = "ID da mesa.", example = "1") Integer id);
 
-    @Operation(summary = "Listar mesas", description = "Lista mesas utilizando filtros.",
-            responses = {
-                    @ApiResponse(responseCode = "200", description = "Lista retornada com sucesso.", content = @Content(
-                            array = @ArraySchema(
-                                    schema = @Schema(implementation = MesaResumoResponse.class))))
-            }
+    @Operation(
+            summary = "Listar mesas",
+            description = "Lista mesas com paginação e filtros. Sem o parâmetro ativo, retorna apenas mesas ativas. ativo=true lista ativas e ativo=false lista inativas."
     )
-    ResponseEntity<List<MesaResumoResponse>> listar(MesaFilter filtro);
+    @ApiResponse(responseCode = "200", description = "Página retornada com sucesso.")
+    @ApiResponse(responseCode = "403", description = "Sem permissão.", content = @Content(schema = @Schema(hidden = true)))
+    ResponseEntity<Page<MesaResumoResponse>> listar(@ParameterObject MesaFilter filtro, @ParameterObject Pageable pageable);
 
     @Operation(summary = "Atualizar mesa", description = "Atualiza os dados de uma mesa.",
             responses = {
