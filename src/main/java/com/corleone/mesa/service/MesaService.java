@@ -84,7 +84,7 @@ public class MesaService {
 
         Mesa mesa = validator.validarMesa(id);
 
-        validator.validarMesaAtiva(mesa);
+        validator.validarPodeDesativar(mesa);
 
         mesa.setAtivo(false);
 

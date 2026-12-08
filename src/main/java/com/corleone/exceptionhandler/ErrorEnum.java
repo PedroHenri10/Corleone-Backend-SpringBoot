@@ -504,6 +504,11 @@ public enum ErrorEnum {
             HttpStatus.UNPROCESSABLE_CONTENT,
             2089,
             "Não é possível alterar o status atual da entrega para o status informado."
+    ),
+    MESA_EM_USO(
+            HttpStatus.UNPROCESSABLE_CONTENT,
+            2090,
+            "Só é possível desativar uma mesa livre."
     );
 
     private final HttpStatus httpStatus;

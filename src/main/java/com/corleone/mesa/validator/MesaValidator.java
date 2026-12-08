@@ -53,4 +53,11 @@ public class MesaValidator {
             throw new BusinessException(ErrorEnum.MESA_NAO_RESERVADA);
         }
     }
+
+    public void validarPodeDesativar(Mesa mesa) {
+        validarMesaAtiva(mesa);
+        if (mesa.getStatus() != StatusMesa.LIVRE) {
+            throw new BusinessException(ErrorEnum.MESA_EM_USO);
+        }
+    }
 }

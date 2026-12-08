@@ -60,11 +60,11 @@ public interface MesaApi {
     )
     ResponseEntity<MesaResponse> atualizar(@Parameter(description = "ID da mesa.", example = "1") Integer id, MesaRequest request);
 
-    @Operation(summary = "Desativar mesa", description = "Realiza a exclusão lógica da mesa.",
+    @Operation(summary = "Desativar mesa", description = "Realiza a exclusão lógica da mesa. Só é permitida quando a mesa está LIVRE.",
             responses = {
                     @ApiResponse(responseCode = "204", description = "Mesa desativada."),
                     @ApiResponse(responseCode = "404", description = "Mesa não encontrada."),
-                    @ApiResponse(responseCode = "422", description = "Mesa já inativa.", content = @Content(schema = @Schema(hidden = true)))
+                    @ApiResponse(responseCode = "422", description = "Mesa já inativa, ocupada, reservada ou em manutenção.", content = @Content(schema = @Schema(hidden = true)))
             }
     )
     ResponseEntity<Void> desativar(@Parameter(description = "ID da mesa.", example = "1") Integer id);
