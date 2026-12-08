@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,9 +45,7 @@ public class MesaService {
         mesa.setDataCriacao(agora);
         mesa.setDataAtualizacao(agora);
 
-        mesa = repository.save(mesa);
-
-        return mapper.toResponse(mesa);
+        return mapper.toResponse(salvar(mesa));
     }
 
     public MesaResponse atualizar(Integer id, MesaRequest request) {
@@ -60,9 +59,7 @@ public class MesaService {
         mapper.updateEntity(mesa, request);
         mesa.setDataAtualizacao(LocalDateTime.now(DateUtils.BR_ZONE));
 
-        mesa = repository.save(mesa);
-
-        return mapper.toResponse(mesa);
+        return mapper.toResponse(salvar(mesa));
     }
 
     @Transactional(readOnly = true)
@@ -153,6 +150,14 @@ public class MesaService {
         mesa = repository.save(mesa);
 
         return mapper.toResponse(mesa);
+    }
+
+    private Mesa salvar(Mesa mesa) {
+        try {
+            return repository.saveAndFlush(mesa);
+        } catch (DataIntegrityViolationException ex) {
+            throw new BusinessException(ErrorEnum.MESA_JA_CADASTRADA);
+        }
     }
 
 }
