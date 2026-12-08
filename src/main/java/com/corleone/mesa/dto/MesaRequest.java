@@ -10,15 +10,15 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Schema(description = "DTO utilizado para cadastro e atualizaçao de mesas")
+@Schema(description = "Dados para cadastro e atualização de uma mesa.")
 public class MesaRequest {
 
-    @Positive
-    @NotNull
-    @Schema(description ="Número da mesa", example = "10")
+    @NotNull(message = "O número da mesa é obrigatório.")
+    @Positive(message = "O número da mesa deve ser maior que zero.")
+    @Schema(description = "Número da mesa.", example = "10", requiredMode = Schema.RequiredMode.REQUIRED)
     private Integer numero;
 
-    @Positive
-    @Schema(description ="Capacidade total da mesa", example = "4")
+    @Positive(message = "A capacidade da mesa deve ser maior que zero.")
+    @Schema(description = "Capacidade total da mesa. Quando omitida na atualização, a capacidade atual é removida.", example = "4")
     private Integer capacidade;
 }
