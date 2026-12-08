@@ -13,13 +13,13 @@ import com.corleone.mesa.specification.MesaSpecification;
 import com.corleone.mesa.validator.MesaValidator;
 import com.corleone.shared.enums.StatusMesa;
 import com.corleone.shared.util.DateUtils;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
@@ -65,6 +65,7 @@ public class MesaService {
         return mapper.toResponse(mesa);
     }
 
+    @Transactional(readOnly = true)
     public MesaResponse buscarPorId(Integer id) {
 
         Mesa mesa = validator.validarMesa(id);
@@ -72,6 +73,7 @@ public class MesaService {
         return mapper.toResponse(mesa);
     }
 
+    @Transactional(readOnly = true)
     public Page<MesaResumoResponse> listar(MesaFilter filter, Pageable pageable) {
         Pageable paginacao = pageable.getSort().isSorted()
                 ? pageable
