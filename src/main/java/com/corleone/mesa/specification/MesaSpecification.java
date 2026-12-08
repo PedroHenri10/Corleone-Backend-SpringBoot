@@ -5,57 +5,47 @@ import com.corleone.mesa.entity.Mesa;
 import com.corleone.shared.enums.StatusMesa;
 import org.springframework.data.jpa.domain.Specification;
 
-public class MesaSpecification {
+public final class MesaSpecification {
 
-    public static Specification<Mesa> filtro(MesaFilter filter) {
-
-        if (filter == null) {
-            filter = new MesaFilter();
-        }
-
-        return Specification.where(numero(filter.getNumero()))
-                .and(capacidade(filter.getCapacidade()))
-                .and(status(filter.getStatus()))
-                .and(
-                        filter.getAtivo() == null
-                                ? somenteAtivos()
-                                : ativo(filter.getAtivo())
-                );
+    private MesaSpecification() {
     }
 
-    public static Specification<Mesa> numero(Integer numero){
+    public static Specification<Mesa> filtro(MesaFilter filter) {
+        MesaFilter filtro = filter == null ? new MesaFilter() : filter;
 
+        return Specification.where(numero(filtro.getNumero()))
+                .and(capacidade(filtro.getCapacidade()))
+                .and(status(filtro.getStatus()))
+                .and(ativo(filtro.getAtivo()));
+    }
+
+    private static Specification<Mesa> numero(Integer numero) {
         return (root, query, cb) -> numero == null
                 ? null
                 : cb.equal(root.get("numero"), numero);
     }
 
-    public static Specification<Mesa> ativo(Boolean ativo) {
-
-        return (root, query, cb) ->
-                ativo == null
-                        ? null
-                        : cb.equal(root.get("ativo"), ativo);
+    private static Specification<Mesa> capacidade(Integer capacidade) {
+        return (root, query, cb) -> capacidade == null
+                ? null
+                : cb.equal(root.get("capacidade"), capacidade);
     }
 
-    public static Specification<Mesa> somenteAtivos(){
-        return ((root, query, cb) -> cb.isTrue(root.get("ativo")));
+    private static Specification<Mesa> status(StatusMesa status) {
+        return (root, query, cb) -> status == null
+                ? null
+                : cb.equal(root.get("status"), status);
     }
 
-    public static Specification<Mesa> capacidade(Integer capacidade) {
+    /**
+     * ativo ausente ou true: somente registros ativos.
+     * ativo false: somente registros inativos.
+     */
+    private static Specification<Mesa> ativo(Boolean ativo) {
+        if (Boolean.FALSE.equals(ativo)) {
+            return (root, query, cb) -> cb.equal(root.get("ativo"), false);
+        }
 
-        return (root, query, cb) ->
-                capacidade == null
-                        ? null
-                        : cb.equal(root.get("capacidade"), capacidade);
+        return (root, query, cb) -> cb.isTrue(root.get("ativo"));
     }
-
-    public static Specification<Mesa> status(StatusMesa status) {
-
-        return (root, query, cb) ->
-                status == null
-                        ? null
-                        : cb.equal(root.get("status"), status);
-    }
-
 }
