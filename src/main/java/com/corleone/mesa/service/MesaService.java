@@ -14,15 +14,16 @@ import com.corleone.mesa.validator.MesaValidator;
 import com.corleone.shared.enums.StatusMesa;
 import com.corleone.shared.util.DateUtils;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.function.Consumer;
 
 @Service
 @RequiredArgsConstructor
@@ -34,7 +35,6 @@ public class MesaService {
     private final MesaValidator validator;
 
     public MesaResponse criar(MesaRequest request) {
-
         validator.validarNumeroDuplicado(request.getNumero());
 
         Mesa mesa = mapper.toEntity(request);
@@ -49,11 +49,8 @@ public class MesaService {
     }
 
     public MesaResponse atualizar(Integer id, MesaRequest request) {
-
         Mesa mesa = validator.validarMesa(id);
-
         validator.validarPodeAtualizar(mesa);
-
         validator.validarNumeroDuplicado(request.getNumero(), id);
 
         mapper.updateEntity(mesa, request);
@@ -64,14 +61,11 @@ public class MesaService {
 
     @Transactional(readOnly = true)
     public MesaResponse buscarPorId(Integer id) {
-
-        Mesa mesa = validator.validarMesa(id);
-
-        return mapper.toResponse(mesa);
+        return mapper.toResponse(validator.validarMesa(id));
     }
 
     @Transactional(readOnly = true)
-    public Page<MesaResumoResponse> listar(MesaFilter filter, Pageable pageable) {
+    public Page<MesaResumoResponse> listar(MesaFilter filtro, Pageable pageable) {
         Pageable paginacao = pageable.getSort().isSorted()
                 ? pageable
                 : PageRequest.of(
@@ -80,14 +74,12 @@ public class MesaService {
                 Sort.by("numero").ascending()
         );
 
-        return repository.findAll(MesaSpecification.filtro(filter), paginacao)
+        return repository.findAll(MesaSpecification.filtro(filtro), paginacao)
                 .map(mapper::toResumoResponse);
     }
 
     public void desativar(Integer id) {
-
         Mesa mesa = validator.validarMesa(id);
-
         validator.validarPodeDesativar(mesa);
 
         mesa.setAtivo(false);
@@ -97,59 +89,29 @@ public class MesaService {
     }
 
     public MesaResponse abrirMesa(Integer id) {
-
-        Mesa mesa = validator.validarMesa(id);
-
-        validator.validarPodeAbrir(mesa);
-
-        mesa.setStatus(StatusMesa.OCUPADA);
-        mesa.setDataAtualizacao(LocalDateTime.now(DateUtils.BR_ZONE));
-
-        mesa = repository.save(mesa);
-
-        return mapper.toResponse(mesa);
+        return alterarStatus(id, StatusMesa.OCUPADA, validator::validarPodeAbrir);
     }
 
     public MesaResponse fecharMesa(Integer id) {
-
-        Mesa mesa = validator.validarMesa(id);
-
-        validator.validarPodeFechar(mesa);
-
-        mesa.setStatus(StatusMesa.LIVRE);
-        mesa.setDataAtualizacao(LocalDateTime.now(DateUtils.BR_ZONE));
-
-        mesa = repository.save(mesa);
-
-        return mapper.toResponse(mesa);
+        return alterarStatus(id, StatusMesa.LIVRE, validator::validarPodeFechar);
     }
 
     public MesaResponse reservarMesa(Integer id) {
-
-        Mesa mesa = validator.validarMesa(id);
-
-        validator.validarPodeReservar(mesa);
-
-        mesa.setStatus(StatusMesa.RESERVADA);
-        mesa.setDataAtualizacao(LocalDateTime.now(DateUtils.BR_ZONE));
-
-        mesa = repository.save(mesa);
-
-        return mapper.toResponse(mesa);
+        return alterarStatus(id, StatusMesa.RESERVADA, validator::validarPodeReservar);
     }
 
     public MesaResponse cancelarReserva(Integer id) {
+        return alterarStatus(id, StatusMesa.LIVRE, validator::validarPodeCancelarReserva);
+    }
 
+    private MesaResponse alterarStatus(Integer id, StatusMesa status, Consumer<Mesa> regra) {
         Mesa mesa = validator.validarMesa(id);
+        regra.accept(mesa);
 
-        validator.validarPodeCancelarReserva(mesa);
-
-        mesa.setStatus(StatusMesa.LIVRE);
+        mesa.setStatus(status);
         mesa.setDataAtualizacao(LocalDateTime.now(DateUtils.BR_ZONE));
 
-        mesa = repository.save(mesa);
-
-        return mapper.toResponse(mesa);
+        return mapper.toResponse(repository.save(mesa));
     }
 
     private Mesa salvar(Mesa mesa) {
@@ -159,5 +121,4 @@ public class MesaService {
             throw new BusinessException(ErrorEnum.MESA_JA_CADASTRADA);
         }
     }
-
 }
