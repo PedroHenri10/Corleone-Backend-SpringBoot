@@ -11,15 +11,15 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "DTO utilizado para cadastro e atualização de formas de pagamento.")
+@Schema(description = "Dados para cadastro e atualização de uma forma de pagamento.")
 public class PagamentoRequest {
 
-    @NotBlank
-    @Size(max = 60)
-    @Schema(description = "Nome da forma de pagamento.", example = "Cartão de Crédito")
+    @NotBlank(message = "O nome da forma de pagamento é obrigatório.")
+    @Size(max = 60, message = "O nome da forma de pagamento deve ter no máximo 60 caracteres.")
+    @Schema(description = "Nome da forma de pagamento.", example = "Cartão de Crédito", requiredMode = Schema.RequiredMode.REQUIRED)
     private String nome;
 
-    @NotNull
-    @Schema(description = "Indica se a forma de pagamento permite ou exige troco.", example = "false")
+    @NotNull(message = "Informe se a forma de pagamento requer troco.")
+    @Schema(description = "Indica se a forma de pagamento requer troco.", example = "false", requiredMode = Schema.RequiredMode.REQUIRED)
     private Boolean requerTroco;
 }
