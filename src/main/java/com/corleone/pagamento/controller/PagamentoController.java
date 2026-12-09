@@ -7,6 +7,7 @@ import com.corleone.pagamento.dto.PagamentoResponse;
 import com.corleone.pagamento.dto.PagamentoResumoResponse;
 import com.corleone.pagamento.service.PagamentoService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -25,7 +26,7 @@ public class PagamentoController implements PagamentoApi {
     @PreAuthorize("hasAuthority('PAGAMENTO_CRIAR')")
     public ResponseEntity<PagamentoResponse> criar(@RequestBody PagamentoRequest request) {
 
-        return ResponseEntity.ok(service.criar(request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.criar(request));
     }
 
     @Override
