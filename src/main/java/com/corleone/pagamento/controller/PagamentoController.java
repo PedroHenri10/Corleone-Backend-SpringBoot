@@ -6,6 +6,7 @@ import com.corleone.pagamento.dto.PagamentoRequest;
 import com.corleone.pagamento.dto.PagamentoResponse;
 import com.corleone.pagamento.dto.PagamentoResumoResponse;
 import com.corleone.pagamento.service.PagamentoService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,7 +25,7 @@ public class PagamentoController implements PagamentoApi {
     @Override
     @PostMapping
     @PreAuthorize("hasAuthority('PAGAMENTO_CRIAR')")
-    public ResponseEntity<PagamentoResponse> criar(@RequestBody PagamentoRequest request) {
+    public ResponseEntity<PagamentoResponse> criar(@Valid @RequestBody PagamentoRequest request) {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(service.criar(request));
     }
@@ -49,7 +50,7 @@ public class PagamentoController implements PagamentoApi {
     @Override
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('PAGAMENTO_EDITAR')")
-    public ResponseEntity<PagamentoResponse> atualizar(@PathVariable Integer id, @RequestBody PagamentoRequest request) {
+    public ResponseEntity<PagamentoResponse> atualizar(@PathVariable Integer id, @Valid @RequestBody PagamentoRequest request) {
 
         return ResponseEntity.ok(service.atualizar(id, request));
     }
