@@ -24,10 +24,20 @@ public class PagamentoValidator {
         }
     }
 
+    public void validarNomeDuplicado(String nome, Integer id) {
+        if (repository.existsByNomeIgnoreCaseAndIdNot(nome, id)) {
+            throw new BusinessException(ErrorEnum.PAGAMENTO_JA_CADASTRADO);
+        }
+    }
+
     public void validarPagamentoAtivo(Pagamento pagamento) {
         if (!Boolean.TRUE.equals(pagamento.getAtivo())) {
             throw new BusinessException(ErrorEnum.PAGAMENTO_INATIVO);
         }
+    }
+
+    public void validarPodeAtualizar(Pagamento pagamento) {
+        validarPagamentoAtivo(pagamento);
     }
 
     public void validarPodeAtivar(Pagamento pagamento) {
