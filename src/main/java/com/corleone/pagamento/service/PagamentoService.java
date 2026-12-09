@@ -10,10 +10,12 @@ import com.corleone.pagamento.repository.PagamentoRepository;
 import com.corleone.pagamento.specification.PagamentoSpecification;
 import com.corleone.pagamento.validator.PagamentoValidator;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -41,12 +43,17 @@ public class PagamentoService {
         return mapper.toResponse(pagamento);
     }
 
-    public List<PagamentoResumoResponse> listar(PagamentoFilter filter) {
+    public Page<PagamentoResumoResponse> listar(PagamentoFilter filtro, Pageable pageable) {
+        Pageable paginacao = pageable.getSort().isSorted()
+                ? pageable
+                : PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                Sort.by("nome").ascending()
+        );
 
-        return repository.findAll(PagamentoSpecification.filtro(filter))
-                .stream()
-                .map(mapper::toResumoResponse)
-                .toList();
+        return repository.findAll(PagamentoSpecification.filtro(filtro), paginacao)
+                .map(mapper::toResumoResponse);
     }
 
     public PagamentoResponse atualizar(Integer id, PagamentoRequest request) {

@@ -10,9 +10,10 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
-
-import java.util.List;
 
 @Tag(name = "Pagamento", description = "Gerenciamento das formas de pagamento do sistema.")
 public interface PagamentoApi {
@@ -53,20 +54,11 @@ public interface PagamentoApi {
 
     @Operation(
             summary = "Listar formas de pagamento",
-            description = "Lista formas de pagamento utilizando filtros.",
-            responses = {
-                    @ApiResponse(
-                            responseCode = "200",
-                            description = "Lista retornada com sucesso.",
-                            content = @Content(
-                                    schema = @Schema(
-                                            implementation = PagamentoResumoResponse.class
-                                    )
-                            )
-                    )
-            }
+            description = "Lista formas de pagamento com paginação e filtros. Sem o parâmetro ativo, retorna apenas ativas. ativo=true lista ativas e ativo=false lista inativas."
     )
-    ResponseEntity<List<PagamentoResumoResponse>> listar(PagamentoFilter filter);
+    @ApiResponse(responseCode = "200", description = "Página retornada com sucesso.")
+    @ApiResponse(responseCode = "403", description = "Sem permissão.", content = @Content(schema = @Schema(hidden = true)))
+    ResponseEntity<Page<PagamentoResumoResponse>> listar(@ParameterObject PagamentoFilter filtro, @ParameterObject Pageable pageable);
 
     @Operation(
             summary = "Atualizar forma de pagamento",

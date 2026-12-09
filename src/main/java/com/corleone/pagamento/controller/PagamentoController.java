@@ -8,12 +8,13 @@ import com.corleone.pagamento.dto.PagamentoResumoResponse;
 import com.corleone.pagamento.service.PagamentoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/v1/api/pagamentos")
@@ -42,9 +43,9 @@ public class PagamentoController implements PagamentoApi {
     @Override
     @GetMapping
     @PreAuthorize("hasAuthority('PAGAMENTO_VISUALIZAR')")
-    public ResponseEntity<List<PagamentoResumoResponse>> listar(PagamentoFilter filter) {
-
-        return ResponseEntity.ok(service.listar(filter));
+    public ResponseEntity<Page<PagamentoResumoResponse>> listar(@ParameterObject PagamentoFilter filtro,
+                                                                @ParameterObject Pageable pageable) {
+        return ResponseEntity.ok(service.listar(filtro, pageable));
     }
 
     @Override
