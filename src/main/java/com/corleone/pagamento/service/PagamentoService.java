@@ -1,5 +1,7 @@
 package com.corleone.pagamento.service;
 
+import com.corleone.exception.BusinessException;
+import com.corleone.exceptionhandler.ErrorEnum;
 import com.corleone.pagamento.dto.PagamentoFilter;
 import com.corleone.pagamento.dto.PagamentoRequest;
 import com.corleone.pagamento.dto.PagamentoResponse;
@@ -10,6 +12,7 @@ import com.corleone.pagamento.repository.PagamentoRepository;
 import com.corleone.pagamento.specification.PagamentoSpecification;
 import com.corleone.pagamento.validator.PagamentoValidator;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -26,14 +29,13 @@ public class PagamentoService {
     private final PagamentoValidator validator;
 
     public PagamentoResponse criar(PagamentoRequest request) {
+        request.setNome(request.getNome().trim());
 
         validator.validarNomeDuplicado(request.getNome());
 
         Pagamento pagamento = mapper.toEntity(request);
 
-        pagamento = repository.save(pagamento);
-
-        return mapper.toResponse(pagamento);
+        return mapper.toResponse(salvar(pagamento));
     }
 
     @Transactional(readOnly = true)
@@ -59,20 +61,16 @@ public class PagamentoService {
     }
 
     public PagamentoResponse atualizar(Integer id, PagamentoRequest request) {
+        request.setNome(request.getNome().trim());
 
         Pagamento pagamento = validator.validarPagamento(id);
 
         validator.validarPagamentoAtivo(pagamento);
-
-        if (!pagamento.getNome().equalsIgnoreCase(request.getNome())) {
-            validator.validarNomeDuplicado(request.getNome());
-        }
+        validator.validarNomeDuplicado(request.getNome(), id);
 
         mapper.updateEntity(pagamento, request);
 
-        pagamento = repository.save(pagamento);
-
-        return mapper.toResponse(pagamento);
+        return mapper.toResponse(salvar(pagamento));
     }
 
     public PagamentoResponse ativar(Integer id) {
@@ -101,4 +99,11 @@ public class PagamentoService {
         return mapper.toResponse(pagamento);
     }
 
+    private Pagamento salvar(Pagamento pagamento) {
+        try {
+            return repository.saveAndFlush(pagamento);
+        } catch (DataIntegrityViolationException ex) {
+            throw new BusinessException(ErrorEnum.PAGAMENTO_JA_CADASTRADO);
+        }
+    }
 }
