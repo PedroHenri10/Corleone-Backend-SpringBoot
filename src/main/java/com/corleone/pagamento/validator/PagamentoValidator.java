@@ -25,7 +25,7 @@ public class PagamentoValidator {
     }
 
     public void validarPagamentoAtivo(Pagamento pagamento) {
-        if (Boolean.FALSE.equals(pagamento.getAtivo())) {
+        if (!Boolean.TRUE.equals(pagamento.getAtivo())) {
             throw new BusinessException(ErrorEnum.PAGAMENTO_INATIVO);
         }
     }
