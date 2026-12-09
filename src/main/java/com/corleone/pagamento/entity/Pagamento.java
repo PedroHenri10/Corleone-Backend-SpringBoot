@@ -20,8 +20,10 @@ public class Pagamento {
     private String nome;
 
     @Column(name = "fpg_requer_troco")
-    private Boolean requerTroco;
+    @Builder.Default
+    private Boolean requerTroco = true;
 
     @Column(name = "fpg_ativo")
+    @Builder.Default
     private Boolean ativo = true;
 }
