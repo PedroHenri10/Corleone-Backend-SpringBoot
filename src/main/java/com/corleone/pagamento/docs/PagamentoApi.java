@@ -19,15 +19,16 @@ public interface PagamentoApi {
 
     @Operation(summary = "Cadastrar forma de pagamento", description = "Realiza o cadastro de uma nova forma de pagamento.",
             responses = {
-                @ApiResponse(responseCode = "200", description = "Forma de pagamento cadastrada com sucesso.",
+                @ApiResponse(responseCode = "201", description = "Forma de pagamento cadastrada com sucesso.",
                             content = @Content(
                                     schema = @Schema(
                                             implementation = PagamentoResponse.class
                                     )
                             )
                     ),
-                    @ApiResponse(responseCode = "409", description = "Forma de pagamento já cadastrada."),
-                    @ApiResponse(responseCode = "422", description = "Dados da forma de pagamento inválidos.")
+                    @ApiResponse(responseCode = "400", description = "Dados inválidos."),
+                    @ApiResponse(responseCode = "403", description = "Sem permissão."),
+                    @ApiResponse(responseCode = "409", description = "Já existe uma forma de pagamento com esse nome.")
             }
     )
     ResponseEntity<PagamentoResponse> criar(PagamentoRequest request);
@@ -79,6 +80,10 @@ public interface PagamentoApi {
                                             implementation = PagamentoResponse.class
                                     )
                             )
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "Dados inválidos."
                     ),
                     @ApiResponse(
                             responseCode = "404",
