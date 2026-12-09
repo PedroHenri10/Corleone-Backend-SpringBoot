@@ -8,7 +8,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Resumo da forma de pagamento.")
+@Schema(description = "Dados resumidos de uma forma de pagamento para listagem.")
 public class PagamentoResumoResponse {
 
     @Schema(description = "ID da forma de pagamento.", example = "1")
@@ -16,6 +16,9 @@ public class PagamentoResumoResponse {
 
     @Schema(description = "Nome da forma de pagamento.", example = "Pix")
     private String nome;
+
+    @Schema(description = "Indica se a forma de pagamento requer troco.", example = "false")
+    private Boolean requerTroco;
 
     @Schema(description = "Indica se a forma de pagamento está ativa.", example = "true")
     private Boolean ativo;
