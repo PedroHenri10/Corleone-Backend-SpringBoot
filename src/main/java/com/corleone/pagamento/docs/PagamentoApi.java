@@ -106,7 +106,8 @@ public interface PagamentoApi {
                                     )
                             )
                     ),
-                    @ApiResponse(responseCode = "404", description = "Forma de pagamento não encontrada.")
+                    @ApiResponse(responseCode = "404", description = "Forma de pagamento não encontrada."),
+                    @ApiResponse(responseCode = "422", description = "A forma de pagamento já está ativa.")
             }
     )
     ResponseEntity<PagamentoResponse> ativar(@Parameter(description = "ID da forma de pagamento.", example = "1") Integer id);

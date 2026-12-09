@@ -29,4 +29,14 @@ public class PagamentoValidator {
             throw new BusinessException(ErrorEnum.PAGAMENTO_INATIVO);
         }
     }
+
+    public void validarPodeAtivar(Pagamento pagamento) {
+        if (Boolean.TRUE.equals(pagamento.getAtivo())) {
+            throw new BusinessException(ErrorEnum.PAGAMENTO_JA_ATIVO);
+        }
+    }
+
+    public void validarPodeDesativar(Pagamento pagamento) {
+        validarPagamentoAtivo(pagamento);
+    }
 }

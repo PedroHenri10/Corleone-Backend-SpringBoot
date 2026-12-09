@@ -77,6 +77,8 @@ public class PagamentoService {
 
         Pagamento pagamento = validator.validarPagamento(id);
 
+        validator.validarPodeAtivar(pagamento);
+
         pagamento.setAtivo(true);
 
         pagamento = repository.save(pagamento);
@@ -88,7 +90,7 @@ public class PagamentoService {
 
         Pagamento pagamento = validator.validarPagamento(id);
 
-        validator.validarPagamentoAtivo(pagamento);
+        validator.validarPodeDesativar(pagamento);
 
         pagamento.setAtivo(false);
 

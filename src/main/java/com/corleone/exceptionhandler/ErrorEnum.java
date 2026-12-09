@@ -509,6 +509,11 @@ public enum ErrorEnum {
             HttpStatus.UNPROCESSABLE_CONTENT,
             2090,
             "Só é possível desativar uma mesa livre."
+    ),
+    PAGAMENTO_JA_ATIVO(
+            HttpStatus.UNPROCESSABLE_CONTENT,
+            2091,
+            "A forma de pagamento já está ativa."
     );
 
     private final HttpStatus httpStatus;
