@@ -36,6 +36,7 @@ public class PagamentoService {
         return mapper.toResponse(pagamento);
     }
 
+    @Transactional(readOnly = true)
     public PagamentoResponse buscarPorId(Integer id) {
 
         Pagamento pagamento = validator.validarPagamento(id);
@@ -43,6 +44,7 @@ public class PagamentoService {
         return mapper.toResponse(pagamento);
     }
 
+    @Transactional(readOnly = true)
     public Page<PagamentoResumoResponse> listar(PagamentoFilter filtro, Pageable pageable) {
         Pageable paginacao = pageable.getSort().isSorted()
                 ? pageable
