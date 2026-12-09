@@ -3,6 +3,8 @@ package com.corleone.pagamento.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
+import java.time.LocalDateTime;
+
 @Getter
 @Setter
 @Builder
@@ -22,4 +24,10 @@ public class PagamentoResponse {
 
     @Schema(description = "Indica se a forma de pagamento está ativa.", example = "true")
     private Boolean ativo;
+
+    @Schema(description = "Data de criação da forma de pagamento.", example = "2026-12-09T09:00:00")
+    private LocalDateTime dataCriacao;
+
+    @Schema(description = "Data da última atualização da forma de pagamento.", example = "2026-12-09T09:30:00")
+    private LocalDateTime dataAtualizacao;
 }

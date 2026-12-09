@@ -15,6 +15,8 @@ public interface PagamentoMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "ativo", ignore = true)
+    @Mapping(target = "dataCriacao", ignore = true)
+    @Mapping(target = "dataAtualizacao", ignore = true)
     Pagamento toEntity(PagamentoRequest request);
 
     PagamentoResponse toResponse(Pagamento pagamento);
@@ -24,5 +26,7 @@ public interface PagamentoMapper {
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "ativo", ignore = true)
+    @Mapping(target = "dataCriacao", ignore = true)
+    @Mapping(target = "dataAtualizacao", ignore = true)
     void updateEntity(@MappingTarget Pagamento pagamento, PagamentoRequest request);
 }
