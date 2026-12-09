@@ -8,12 +8,15 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Filtros utilizados para consulta de formas de pagamento.")
+@Schema(description = "Filtros de pesquisa de formas de pagamento. Todos os campos são opcionais.")
 public class PagamentoFilter {
 
     @Schema(description = "Nome ou parte do nome da forma de pagamento.", example = "Cartão")
     private String nome;
 
-    @Schema(description = "Filtra pelo status da forma de pagamento.", example = "true")
+    @Schema(
+            description = "Situação da forma de pagamento. Omitido ou ausente: apenas ativas. true: apenas ativas. false: apenas inativas.",
+            example = "true"
+    )
     private Boolean ativo;
 }
