@@ -17,14 +17,14 @@ import java.math.BigDecimal;
 @Schema(description = "Dados para cadastro e atualização de tamanho.")
 public class TamanhoRequest {
 
-    @NotBlank
-    @Size(max = 50)
-    @Schema(description = "Nome do tamanho.", example = "Grande")
+    @NotBlank(message = "O nome do tamanho é obrigatório.")
+    @Size(max = 50, message = "O nome do tamanho deve ter no máximo 50 caracteres.")
+    @Schema(description = "Nome do tamanho.", example = "Grande", requiredMode = Schema.RequiredMode.REQUIRED)
     private String nome;
 
-    @NotNull
-    @DecimalMin("0.01")
-    @Schema(description = "Fator multiplicador do preço.", example = "1.50")
+    @NotNull(message = "O fator de preço é obrigatório.")
+    @DecimalMin(value = "0.01", message = "O fator de preço deve ser maior que zero.")
+    @Schema(description = "Fator multiplicador do preço.", example = "1.50", requiredMode = Schema.RequiredMode.REQUIRED)
     private BigDecimal fatorPreco;
 
 }
