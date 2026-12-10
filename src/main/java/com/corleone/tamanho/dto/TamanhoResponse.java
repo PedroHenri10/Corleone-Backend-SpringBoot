@@ -19,4 +19,7 @@ public class TamanhoResponse {
 
     private BigDecimal fatorPreco;
 
+    @Schema(description = "Indica se o tamanho está ativo.", example = "true")
+    private Boolean ativo;
+
 }
