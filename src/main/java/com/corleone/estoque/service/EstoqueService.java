@@ -25,7 +25,9 @@ import com.corleone.shared.event.publisher.EventPublisher;
 import com.corleone.shared.util.DateUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -153,14 +155,17 @@ public class EstoqueService {
     @Transactional(readOnly = true)
     public Page<EstoqueResumoResponse> listar(EstoqueFilter filter, Pageable pageable) {
 
-        return estoqueRepository.findAll(EstoqueSpecification.filtrar(filter), pageable)
+        return estoqueRepository.findAll(
+                EstoqueSpecification.filtrar(filter),
+                ordenar(pageable, Sort.by(Sort.Order.desc("dataMovimentacao"), Sort.Order.desc("id"))))
                 .map(mapper::toResumoResponse);
     }
 
     @Transactional(readOnly = true)
     public Page<EstoqueAtualResponse> listarEstoqueAtual(Pageable pageable) {
 
-        return estoqueAtualRepository.findAll(pageable).map(mapper::toEstoqueAtualResponse);
+        return estoqueAtualRepository.findAll(ordenar(pageable, Sort.by("produto.nome")))
+                .map(mapper::toEstoqueAtualResponse);
     }
 
     public MovimentoIngredienteResponse entradaIngrediente(MovimentoIngredienteRequest request) {
@@ -266,13 +271,23 @@ public class EstoqueService {
     public Page<MovimentoIngredienteResumoResponse> listarMovimentosIngrediente(MovimentoIngredienteFilter filter,
             Pageable pageable) {
 
-        return movimentoIngredienteRepository.findAll(MovimentoIngredienteSpecification.filtrar(filter), pageable)
+        return movimentoIngredienteRepository
+                .findAll(MovimentoIngredienteSpecification.filtrar(filter),
+                        ordenar(pageable, Sort.by(Sort.Order.desc("dataMovimentacao"), Sort.Order.desc("id"))))
                 .map(mapper::toResumoResponse);
     }
 
     @Transactional(readOnly = true)
     public Page<EstoqueIngredienteResponse> listarEstoqueIngrediente(Pageable pageable) {
 
-        return estoqueIngredienteRepository.findAll(pageable).map(mapper::toEstoqueIngredienteResponse);
+        return estoqueIngredienteRepository.findAll(ordenar(pageable, Sort.by("ingrediente.nome")))
+                .map(mapper::toEstoqueIngredienteResponse);
+    }
+
+    private Pageable ordenar(Pageable pageable, Sort padrao) {
+        if (pageable.getSort().isSorted()) {
+            return pageable;
+        }
+        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), padrao);
     }
 }
