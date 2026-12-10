@@ -19,12 +19,13 @@ public class Tamanho {
     @Column(name = "tam_id")
     private Integer id;
 
-    @Column(name = "tam_nome", length = 50)
+    @Column(name = "tam_nome", nullable = false, unique = true, length = 50)
     private String nome;
 
-    @Column(name = "tam_fator_preco", precision = 5, scale = 2)
+    @Column(name = "tam_fator_preco", nullable = false, precision = 5, scale = 2)
     private BigDecimal fatorPreco;
 
-    @Column(name = "tam_ativo")
-    private Boolean ativo;
+    @Builder.Default
+    @Column(name = "tam_ativo", nullable = false)
+    private Boolean ativo = true;
 }
