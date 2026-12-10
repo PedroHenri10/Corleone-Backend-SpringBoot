@@ -2,20 +2,23 @@ package com.corleone.tamanho.service;
 
 import com.corleone.exception.BusinessException;
 import com.corleone.exceptionhandler.ErrorEnum;
-import com.corleone.shared.util.DateUtils;
+import com.corleone.tamanho.dto.TamanhoFiltro;
 import com.corleone.tamanho.dto.TamanhoRequest;
 import com.corleone.tamanho.dto.TamanhoResponse;
 import com.corleone.tamanho.dto.TamanhoResumoResponse;
 import com.corleone.tamanho.entity.Tamanho;
 import com.corleone.tamanho.mapper.TamanhoMapper;
 import com.corleone.tamanho.repository.TamanhoRepository;
+import com.corleone.tamanho.specification.TamanhoSpecification;
 import com.corleone.tamanho.validator.TamanhoValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 @Service
 @RequiredArgsConstructor
@@ -28,11 +31,13 @@ public class TamanhoService {
 
     public TamanhoResponse criar(TamanhoRequest request) {
 
-        validator.validarNomeCadastro(request.getNome());
+        String nome = request.getNome().trim();
+        validator.validarNomeCadastro(nome);
 
         Tamanho tamanho = mapper.toEntity(request);
-
-        tamanho = repository.save(tamanho);
+        tamanho.setNome(nome);
+        tamanho.setAtivo(true);
+        tamanho = salvar(tamanho);
 
         return mapper.toResponse(tamanho);
     }
@@ -41,11 +46,13 @@ public class TamanhoService {
 
         Tamanho tamanho = validator.validarTamanho(id);
 
-        validator.validarNomeAtualizacao(id, request.getNome());
+        validator.validarAtivo(tamanho);
+        String nome = request.getNome().trim();
+        validator.validarNomeAtualizacao(id, nome);
 
         mapper.updateEntity(tamanho, request);
-
-        tamanho = repository.save(tamanho);
+        tamanho.setNome(nome);
+        tamanho = salvar(tamanho);
 
         return mapper.toResponse(tamanho);
     }
@@ -57,24 +64,29 @@ public class TamanhoService {
     }
 
     @Transactional(readOnly = true)
-    public List<TamanhoResumoResponse> listar() {
-
-        return repository.findAll()
-                .stream()
-                .map(mapper::toResumoResponse)
-                .toList();
+    public Page<TamanhoResumoResponse> listar(TamanhoFiltro filtro, Pageable pageable) {
+        Pageable ordenado = pageable.getSort().isSorted()
+                ? pageable
+                : PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
+                Sort.by(Sort.Direction.ASC, "nome"));
+        return repository.findAll(TamanhoSpecification.filtrar(filtro), ordenado)
+                .map(mapper::toResumoResponse);
     }
 
     public void desativar(Integer id) {
 
         Tamanho tamanho = validator.validarTamanho(id);
 
-        if (Boolean.FALSE.equals(tamanho.getAtivo())) {
-            throw new BusinessException(ErrorEnum.TAMANHO_INATIVO);
-        }
-
+        validator.validarAtivo(tamanho);
         tamanho.setAtivo(false);
+        repository.save(tamanho);
+    }
 
-        repository.delete(tamanho);
+    private Tamanho salvar(Tamanho tamanho) {
+        try {
+            return repository.saveAndFlush(tamanho);
+        } catch (DataIntegrityViolationException exception) {
+            throw new BusinessException(ErrorEnum.TAMANHO_JA_CADASTRADO);
+        }
     }
 }

@@ -2,6 +2,7 @@ package com.corleone.tamanho.controller;
 
 import com.corleone.tamanho.docs.TamanhoApi;
 import com.corleone.tamanho.dto.TamanhoRequest;
+import com.corleone.tamanho.dto.TamanhoFiltro;
 import com.corleone.tamanho.dto.TamanhoResponse;
 import com.corleone.tamanho.dto.TamanhoResumoResponse;
 import com.corleone.tamanho.service.TamanhoService;
@@ -12,7 +13,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @RestController
 @RequestMapping("/v1/api/tamanhos")
@@ -40,9 +43,10 @@ public class TamanhoController implements TamanhoApi {
     @Override
     @GetMapping
     @PreAuthorize("hasAuthority('TAMANHO_VISUALIZAR')")
-    public ResponseEntity<List<TamanhoResumoResponse>> listar() {
+    public ResponseEntity<Page<TamanhoResumoResponse>> listar(@ParameterObject TamanhoFiltro filtro,
+                                                               @ParameterObject Pageable pageable) {
 
-        return ResponseEntity.ok(service.listar());
+        return ResponseEntity.ok(service.listar(filtro, pageable));
     }
 
     @Override
