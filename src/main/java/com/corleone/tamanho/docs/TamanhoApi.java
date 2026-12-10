@@ -5,6 +5,7 @@ import com.corleone.tamanho.dto.TamanhoFiltro;
 import com.corleone.tamanho.dto.TamanhoResponse;
 import com.corleone.tamanho.dto.TamanhoResumoResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
