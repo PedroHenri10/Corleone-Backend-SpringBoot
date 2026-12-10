@@ -23,28 +23,28 @@ public class Estoque {
     @Column(name = "est_id")
     private Integer id;
 
-    @ManyToOne
-    @JoinColumn(name = "pro_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "pro_id", nullable = false)
     private Produto produto;
 
-    @ManyToOne
-    @JoinColumn(name = "fun_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "fun_id", nullable = false)
     private Funcionario funcionario;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "est_tipo")
+    @Column(name = "est_tipo", nullable = false)
     private TipoMovimentacao tipo;
 
-    @Column(name = "est_quantidade", precision = 10, scale = 3)
+    @Column(name = "est_quantidade", nullable = false, precision = 10, scale = 3)
     private BigDecimal quantidade;
 
     @Column(name = "est_valor_unitario", precision = 10, scale = 2)
     private BigDecimal valorUnitario;
 
-    @Column(name = "est_documento")
+    @Column(name = "est_documento", length = 50)
     private String documento;
 
-    @Column(name = "est_observacao")
+    @Column(name = "est_observacao", length = 255)
     private String observacao;
 
     @Column(name = "est_dt_movimentacao")

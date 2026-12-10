@@ -21,12 +21,13 @@ public class EstoqueAtual {
     @Column(name = "eat_id")
     private Integer id;
 
-    @OneToOne
-    @JoinColumn(name = "pro_id")
+    @OneToOne(optional = false)
+    @JoinColumn(name = "pro_id", nullable = false, unique = true)
     private Produto produto;
 
-    @Column(name = "eat_quantidade", precision = 10, scale = 3)
-    private BigDecimal quantidade;
+    @Builder.Default
+    @Column(name = "eat_quantidade", nullable = false, precision = 10, scale = 3)
+    private BigDecimal quantidade = BigDecimal.ZERO;
 
     @Column(name = "eat_dt_atualizacao")
     private LocalDateTime dataAtualizacao;

@@ -23,28 +23,28 @@ public class MovimentoIngrediente {
     @Column(name = "mgi_id")
     private Integer id;
 
-    @ManyToOne
-    @JoinColumn(name = "ing_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "ing_id", nullable = false)
     private Ingrediente ingrediente;
 
-    @ManyToOne
-    @JoinColumn(name = "fun_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "fun_id", nullable = false)
     private Funcionario funcionario;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "mgi_tipo")
+    @Column(name = "mgi_tipo", nullable = false)
     private TipoMovimentacao tipo;
 
-    @Column(name = "mgi_quantidade", precision = 10, scale = 3)
+    @Column(name = "mgi_quantidade", nullable = false, precision = 10, scale = 3)
     private BigDecimal quantidade;
 
     @Column(name = "mgi_valor_unitario", precision = 10, scale = 2)
     private BigDecimal valorUnitario;
 
-    @Column(name = "mgi_documento")
+    @Column(name = "mgi_documento", length = 50)
     private String documento;
 
-    @Column(name = "mgi_observacao")
+    @Column(name = "mgi_observacao", length = 255)
     private String observacao;
 
     @Column(name = "mgi_dt_movimentacao")
