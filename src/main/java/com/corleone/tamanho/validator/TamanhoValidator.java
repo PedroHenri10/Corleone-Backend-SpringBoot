@@ -30,4 +30,10 @@ public class TamanhoValidator {
         }
     }
 
+    public void validarAtivo(Tamanho tamanho) {
+        if (!Boolean.TRUE.equals(tamanho.getAtivo())) {
+            throw new BusinessException(ErrorEnum.TAMANHO_INATIVO);
+        }
+    }
+
 }
