@@ -8,60 +8,53 @@ import org.springframework.data.jpa.domain.Specification;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MovimentoIngredienteSpecification {
+public final class MovimentoIngredienteSpecification {
 
     private MovimentoIngredienteSpecification() {
     }
 
     public static Specification<MovimentoIngrediente> filtrar(MovimentoIngredienteFilter filter) {
+        MovimentoIngredienteFilter filtro = filter == null ? new MovimentoIngredienteFilter() : filter;
 
         return (root, query, builder) -> {
-
             List<Predicate> predicates = new ArrayList<>();
 
-            if (filter.getIngredienteId() != null) {
+            if (filtro.getIngredienteId() != null) {
                 predicates.add(builder.equal(
                         root.get("ingrediente").get("id"),
-                        filter.getIngredienteId()));
+                        filtro.getIngredienteId()));
             }
 
-            if (filter.getFuncionarioId() != null) {
+            if (filtro.getFuncionarioId() != null) {
                 predicates.add(builder.equal(
                         root.get("funcionario").get("id"),
-                        filter.getFuncionarioId()));
+                        filtro.getFuncionarioId()));
             }
 
-            if (filter.getTipo() != null) {
-                predicates.add(builder.equal(
-                        root.get("tipo"),
-                        filter.getTipo()));
+            if (filtro.getTipo() != null) {
+                predicates.add(builder.equal(root.get("tipo"), filtro.getTipo()));
             }
 
-            if (filter.getDocumento() != null &&
-                    !filter.getDocumento().isBlank()) {
-
+            if (filtro.getDocumento() != null && !filtro.getDocumento().isBlank()) {
                 predicates.add(builder.like(
                         builder.lower(root.get("documento")),
-                        "%" + filter.getDocumento().toLowerCase() + "%"
+                        "%" + filtro.getDocumento().toLowerCase() + "%"
                 ));
             }
 
-            if (filter.getDataInicial() != null) {
+            if (filtro.getDataInicial() != null) {
                 predicates.add(builder.greaterThanOrEqualTo(
                         root.get("dataMovimentacao"),
-                        filter.getDataInicial()));
+                        filtro.getDataInicial()));
             }
 
-            if (filter.getDataFinal() != null) {
+            if (filtro.getDataFinal() != null) {
                 predicates.add(builder.lessThanOrEqualTo(
                         root.get("dataMovimentacao"),
-                        filter.getDataFinal()));
+                        filtro.getDataFinal()));
             }
-
-            query.orderBy(builder.desc(root.get("dataMovimentacao")));
 
             return builder.and(predicates.toArray(new Predicate[0]));
         };
     }
-
 }
