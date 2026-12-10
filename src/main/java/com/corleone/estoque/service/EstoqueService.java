@@ -115,9 +115,7 @@ public class EstoqueService {
 
         estoqueAtualRepository.save(estoqueAtual);
 
-        if (produto.getEstoqueMinimo() != null && estoqueAtual.getQuantidade().compareTo(produto.getEstoqueMinimo()) <= 0) {
-            eventPublisher.publish(new EstoqueBaixoEvent(produto));
-        }
+        notificarEstoqueBaixo(produto, estoqueAtual.getQuantidade());
 
         return mapper.toResponse(movimentacao);
     }
@@ -144,6 +142,8 @@ public class EstoqueService {
         estoqueAtual.setDataAtualizacao(LocalDateTime.now(DateUtils.BR_ZONE));
 
         estoqueAtualRepository.save(estoqueAtual);
+
+        notificarEstoqueBaixo(produto, estoqueAtual.getQuantidade());
 
         return mapper.toResponse(movimentacao);
     }
@@ -290,6 +290,12 @@ public class EstoqueService {
 
         return estoqueIngredienteRepository.findAll(ordenar(pageable, Sort.by("ingrediente.nome")))
                 .map(mapper::toEstoqueIngredienteResponse);
+    }
+
+    private void notificarEstoqueBaixo(Produto produto, BigDecimal saldo) {
+        if (produto.getEstoqueMinimo() != null && saldo.compareTo(produto.getEstoqueMinimo()) <= 0) {
+            eventPublisher.publish(new EstoqueBaixoEvent(produto));
+        }
     }
 
     private void validarQuantidadePositiva(BigDecimal quantidade) {
