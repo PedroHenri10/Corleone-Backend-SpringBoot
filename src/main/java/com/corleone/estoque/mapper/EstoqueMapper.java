@@ -15,6 +15,7 @@ public interface EstoqueMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "produto", ignore = true)
     @Mapping(target = "funcionario", ignore = true)
+    @Mapping(target = "tipo", ignore = true)
     @Mapping(target = "dataMovimentacao", ignore = true)
     Estoque toEntity(EstoqueRequest request);
 
@@ -34,6 +35,7 @@ public interface EstoqueMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "ingrediente", ignore = true)
     @Mapping(target = "funcionario", ignore = true)
+    @Mapping(target = "tipo", ignore = true)
     @Mapping(target = "dataMovimentacao", ignore = true)
     MovimentoIngrediente toEntity(MovimentoIngredienteRequest request);
 
