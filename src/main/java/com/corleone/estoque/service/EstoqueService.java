@@ -50,9 +50,9 @@ public class EstoqueService {
 
     public EstoqueResponse entrada(EstoqueRequest request) {
 
-        Produto produto = validator.validarProduto(request.getProdutoId());
+        Produto produto = validator.validarProdutoAtivo(request.getProdutoId());
 
-        Funcionario funcionario = validator.validarFuncionario(request.getFuncionarioId());
+        Funcionario funcionario = validator.validarFuncionarioAtivo(request.getFuncionarioId());
 
         Estoque movimentacao = mapper.toEntity(request);
 
@@ -82,9 +82,9 @@ public class EstoqueService {
 
     public EstoqueResponse saida(EstoqueRequest request) {
 
-        Produto produto = validator.validarProduto(request.getProdutoId());
+        Produto produto = validator.validarProdutoAtivo(request.getProdutoId());
 
-        Funcionario funcionario = validator.validarFuncionario(request.getFuncionarioId());
+        Funcionario funcionario = validator.validarFuncionarioAtivo(request.getFuncionarioId());
 
         EstoqueAtual estoqueAtual = validator.buscarOuCriarEstoqueAtual(produto);
 
@@ -120,9 +120,9 @@ public class EstoqueService {
 
     public EstoqueResponse ajuste(EstoqueRequest request) {
 
-        Produto produto = validator.validarProduto(request.getProdutoId());
+        Produto produto = validator.validarProdutoAtivo(request.getProdutoId());
 
-        Funcionario funcionario = validator.validarFuncionario(request.getFuncionarioId());
+        Funcionario funcionario = validator.validarFuncionarioAtivo(request.getFuncionarioId());
 
         EstoqueAtual estoqueAtual = validator.buscarOuCriarEstoqueAtual(produto);
 
@@ -170,9 +170,9 @@ public class EstoqueService {
 
     public MovimentoIngredienteResponse entradaIngrediente(MovimentoIngredienteRequest request) {
 
-        Ingrediente ingrediente = movimentoIngredienteValidator.validarIngrediente(request.getIngredienteId());
+        Ingrediente ingrediente = movimentoIngredienteValidator.validarIngredienteAtivo(request.getIngredienteId());
 
-        Funcionario funcionario = movimentoIngredienteValidator.validarFuncionario(request.getFuncionarioId());
+        Funcionario funcionario = movimentoIngredienteValidator.validarFuncionarioAtivo(request.getFuncionarioId());
 
         MovimentoIngrediente movimento = mapper.toEntity(request);
 
@@ -204,9 +204,9 @@ public class EstoqueService {
 
     public MovimentoIngredienteResponse saidaIngrediente(MovimentoIngredienteRequest request) {
 
-        Ingrediente ingrediente = movimentoIngredienteValidator.validarIngrediente(request.getIngredienteId());
+        Ingrediente ingrediente = movimentoIngredienteValidator.validarIngredienteAtivo(request.getIngredienteId());
 
-        Funcionario funcionario = movimentoIngredienteValidator.validarFuncionario(request.getFuncionarioId());
+        Funcionario funcionario = movimentoIngredienteValidator.validarFuncionarioAtivo(request.getFuncionarioId());
 
         EstoqueIngrediente estoque = movimentoIngredienteValidator.buscarOuCriarEstoque(ingrediente);
 
@@ -238,9 +238,9 @@ public class EstoqueService {
 
     public MovimentoIngredienteResponse ajusteIngrediente(MovimentoIngredienteRequest request) {
 
-        Ingrediente ingrediente = movimentoIngredienteValidator.validarIngrediente(request.getIngredienteId());
+        Ingrediente ingrediente = movimentoIngredienteValidator.validarIngredienteAtivo(request.getIngredienteId());
 
-        Funcionario funcionario = movimentoIngredienteValidator.validarFuncionario(request.getFuncionarioId());
+        Funcionario funcionario = movimentoIngredienteValidator.validarFuncionarioAtivo(request.getFuncionarioId());
 
         EstoqueIngrediente estoque = movimentoIngredienteValidator.buscarOuCriarEstoque(ingrediente);
 
