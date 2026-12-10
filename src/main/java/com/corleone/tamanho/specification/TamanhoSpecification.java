@@ -1,4 +1,4 @@
-﻿package com.corleone.tamanho.specification;
+package com.corleone.tamanho.specification;
 
 import com.corleone.tamanho.dto.TamanhoFiltro;
 import com.corleone.tamanho.entity.Tamanho;

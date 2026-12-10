@@ -1,4 +1,4 @@
-﻿package com.corleone.tamanho.dto;
+package com.corleone.tamanho.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
