@@ -514,6 +514,11 @@ public enum ErrorEnum {
             HttpStatus.UNPROCESSABLE_CONTENT,
             2091,
             "A forma de pagamento já está ativa."
+    ),
+    ESTOQUE_QUANTIDADE_INVALIDA(
+            HttpStatus.UNPROCESSABLE_CONTENT,
+            2092,
+            "A quantidade da entrada ou da saída deve ser maior que zero."
     );
 
     private final HttpStatus httpStatus;

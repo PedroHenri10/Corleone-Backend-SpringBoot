@@ -50,6 +50,8 @@ public class EstoqueService {
 
     public EstoqueResponse entrada(EstoqueRequest request) {
 
+        validarQuantidadePositiva(request.getQuantidade());
+
         Produto produto = validator.validarProdutoAtivo(request.getProdutoId());
 
         Funcionario funcionario = validator.validarFuncionarioAtivo(request.getFuncionarioId());
@@ -81,6 +83,8 @@ public class EstoqueService {
     }
 
     public EstoqueResponse saida(EstoqueRequest request) {
+
+        validarQuantidadePositiva(request.getQuantidade());
 
         Produto produto = validator.validarProdutoAtivo(request.getProdutoId());
 
@@ -170,6 +174,8 @@ public class EstoqueService {
 
     public MovimentoIngredienteResponse entradaIngrediente(MovimentoIngredienteRequest request) {
 
+        validarQuantidadePositiva(request.getQuantidade());
+
         Ingrediente ingrediente = movimentoIngredienteValidator.validarIngredienteAtivo(request.getIngredienteId());
 
         Funcionario funcionario = movimentoIngredienteValidator.validarFuncionarioAtivo(request.getFuncionarioId());
@@ -203,6 +209,8 @@ public class EstoqueService {
     }
 
     public MovimentoIngredienteResponse saidaIngrediente(MovimentoIngredienteRequest request) {
+
+        validarQuantidadePositiva(request.getQuantidade());
 
         Ingrediente ingrediente = movimentoIngredienteValidator.validarIngredienteAtivo(request.getIngredienteId());
 
@@ -282,6 +290,12 @@ public class EstoqueService {
 
         return estoqueIngredienteRepository.findAll(ordenar(pageable, Sort.by("ingrediente.nome")))
                 .map(mapper::toEstoqueIngredienteResponse);
+    }
+
+    private void validarQuantidadePositiva(BigDecimal quantidade) {
+        if (quantidade == null || quantidade.signum() <= 0) {
+            throw new BusinessException(ErrorEnum.ESTOQUE_QUANTIDADE_INVALIDA);
+        }
     }
 
     private Pageable ordenar(Pageable pageable, Sort padrao) {

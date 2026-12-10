@@ -36,8 +36,8 @@ public class MovimentoIngredienteRequest {
     private TipoMovimentacao tipo;
 
     @NotNull(message = "A quantidade é obrigatória.")
-    @DecimalMin(value = "0.001", message = "A quantidade deve ser maior que zero.")
-    @Schema(description = "Quantidade movimentada.", example = "1.500", requiredMode = Schema.RequiredMode.REQUIRED)
+    @DecimalMin(value = "0.00", message = "A quantidade não pode ser negativa.")
+    @Schema(description = "Quantidade. Entrada e saída exigem valor maior que zero. O ajuste aceita zero.", example = "1.500", requiredMode = Schema.RequiredMode.REQUIRED)
     private BigDecimal quantidade;
 
     @NotNull(message = "O valor unitário é obrigatório.")
