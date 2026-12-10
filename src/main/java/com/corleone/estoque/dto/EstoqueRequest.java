@@ -4,8 +4,13 @@ import com.corleone.shared.enums.TipoMovimentacao;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 
@@ -14,36 +19,37 @@ import java.math.BigDecimal;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Dados para movimentação de estoque.")
+@Schema(description = "Dados para movimentar o estoque de um produto.")
 public class EstoqueRequest {
 
-    @NotNull
-    @Schema(description = "Produto.", example = "1")
+    @NotNull(message = "O produto é obrigatório.")
+    @Positive(message = "O produto deve ser maior que zero.")
+    @Schema(description = "Produto.", example = "1", requiredMode = Schema.RequiredMode.REQUIRED)
     private Integer produtoId;
 
-    @NotNull
-    @Schema(description = "Funcionário responsável.", example = "2")
+    @NotNull(message = "O funcionário é obrigatório.")
+    @Positive(message = "O funcionário deve ser maior que zero.")
+    @Schema(description = "Funcionário responsável.", example = "2", requiredMode = Schema.RequiredMode.REQUIRED)
     private Integer funcionarioId;
 
-    @NotNull
-    @Schema(description = "Tipo da movimentação.")
+    @Schema(description = "Ignorado. O tipo é definido pelo endpoint: ENTRADA, SAIDA ou AJUSTE.", example = "ENTRADA")
     private TipoMovimentacao tipo;
 
-    @NotNull
-    @DecimalMin("0.001")
-    @Schema(description = "Quantidade.", example = "20")
+    @NotNull(message = "A quantidade é obrigatória.")
+    @DecimalMin(value = "0.001", message = "A quantidade deve ser maior que zero.")
+    @Schema(description = "Quantidade movimentada.", example = "20.000", requiredMode = Schema.RequiredMode.REQUIRED)
     private BigDecimal quantidade;
 
-    @NotNull
-    @DecimalMin("0.00")
-    @Schema(description = "Valor unitário.", example = "15.50")
+    @NotNull(message = "O valor unitário é obrigatório.")
+    @DecimalMin(value = "0.00", message = "O valor unitário não pode ser negativo.")
+    @Schema(description = "Valor unitário.", example = "15.50", requiredMode = Schema.RequiredMode.REQUIRED)
     private BigDecimal valorUnitario;
 
-    @Size(max = 100)
+    @Size(max = 50, message = "O documento deve ter no máximo 50 caracteres.")
     @Schema(description = "Documento.", example = "NF-12345")
     private String documento;
 
-    @Size(max = 255)
+    @Size(max = 255, message = "A observação deve ter no máximo 255 caracteres.")
     @Schema(description = "Observação.")
     private String observacao;
 }
