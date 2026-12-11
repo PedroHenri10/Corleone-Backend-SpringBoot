@@ -5,6 +5,7 @@ import com.corleone.pedido.dto.HistoricoPedidoFilter;
 import com.corleone.pedido.dto.HistoricoPedidoResponse;
 import com.corleone.pedido.service.HistoricoPedidoService;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -33,7 +34,8 @@ public class HistoricoPedidoController implements HistoricoPedidoApi {
     @Override
     @GetMapping
     @PreAuthorize("hasAuthority('PEDIDO_VISUALIZAR')")
-    public ResponseEntity<Page<HistoricoPedidoResponse>> listar(HistoricoPedidoFilter filtro, Pageable pageable) {
+    public ResponseEntity<Page<HistoricoPedidoResponse>> listar(@ParameterObject HistoricoPedidoFilter filtro,
+                                                                 @ParameterObject Pageable pageable) {
 
         return ResponseEntity.ok(historicoPedidoService.listar(filtro, pageable));
     }

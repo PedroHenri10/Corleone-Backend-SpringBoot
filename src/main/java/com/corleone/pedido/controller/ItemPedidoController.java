@@ -8,6 +8,7 @@ import com.corleone.pedido.dto.ItemPedidoResumoResponse;
 import com.corleone.pedido.service.ItemPedidoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -35,7 +36,8 @@ public class ItemPedidoController implements ItemPedidoApi {
     @Override
     @GetMapping("/itens")
     @PreAuthorize("hasAuthority('PEDIDO_VISUALIZAR')")
-    public ResponseEntity<Page<ItemPedidoResumoResponse>> listar(ItemPedidoFilter filtro, Pageable pageable) {
+    public ResponseEntity<Page<ItemPedidoResumoResponse>> listar(@ParameterObject ItemPedidoFilter filtro,
+                                                                  @ParameterObject Pageable pageable) {
 
         return ResponseEntity.ok(itemPedidoService.listar(filtro, pageable));
     }

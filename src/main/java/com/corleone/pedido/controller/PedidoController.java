@@ -42,7 +42,9 @@ public class PedidoController implements PedidoApi {
     @Override
     @GetMapping
     @PreAuthorize("hasAuthority('PEDIDO_VISUALIZAR')")
-    public ResponseEntity<Page<PedidoResumoResponse>> listar(PedidoFilter filtro, Pageable pageable) {
+    public ResponseEntity<Page<PedidoResumoResponse>> listar(
+            @org.springdoc.core.annotations.ParameterObject PedidoFilter filtro,
+            @org.springdoc.core.annotations.ParameterObject Pageable pageable) {
 
         return ResponseEntity.ok(pedidoService.listar(filtro, pageable));
     }
@@ -58,7 +60,8 @@ public class PedidoController implements PedidoApi {
     @Override
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasAuthority('PEDIDO_EDITAR')")
-    public ResponseEntity<PedidoResponse> alterarStatus(@PathVariable Integer id, @RequestParam StatusPedido status) {
+    public ResponseEntity<PedidoResponse> alterarStatus(@PathVariable Integer id,
+                                                         @RequestParam StatusPedido status) {
 
         return ResponseEntity.ok(pedidoService.alterarStatus(id, status));
     }
