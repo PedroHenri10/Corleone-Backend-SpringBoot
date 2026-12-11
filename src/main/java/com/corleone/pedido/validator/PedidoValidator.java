@@ -107,6 +107,9 @@ public class PedidoValidator {
     }
 
     public void validarPedidoEditavel(Pedido pedido) {
+        if (pedido.getStatus() == null) {
+            throw new BusinessException(ErrorEnum.STATUS_PEDIDO_INVALIDO);
+        }
         if (StatusPedido.FINALIZADO.equals(pedido.getStatus())
                 || StatusPedido.CANCELADO.equals(pedido.getStatus())) {
 
@@ -130,6 +133,9 @@ public class PedidoValidator {
     }
 
     public void validarTransicaoStatus(StatusPedido atual, StatusPedido novo) {
+        if (atual == null || novo == null) {
+            throw new BusinessException(ErrorEnum.STATUS_PEDIDO_INVALIDO);
+        }
         boolean permitida = switch (atual) {
             case ABERTO -> novo == StatusPedido.EM_PREPARO || novo == StatusPedido.CANCELADO;
             case EM_PREPARO -> novo == StatusPedido.PRONTO || novo == StatusPedido.CANCELADO;
