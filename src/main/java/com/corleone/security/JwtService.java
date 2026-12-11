@@ -12,42 +12,66 @@ import java.time.Instant;
 public class JwtService {
 
     private final String secret;
-    private final Long expiration;
+    private final Long accessExpiration;
+    private final Long refreshExpiration;
 
-    public JwtService(@Value("${jwt.secret}") String secret, @Value("${jwt.expiration}") Long expiration
+    public JwtService(@Value("${jwt.secret}") String secret,
+                      @Value("${jwt.expiration}") Long accessExpiration,
+                      @Value("${jwt.refresh-expiration}") Long refreshExpiration
     ) {
         this.secret = secret;
-        this.expiration = expiration;
+        this.accessExpiration = accessExpiration;
+        this.refreshExpiration = refreshExpiration;
     }
 
     public String generateToken(String username) {
+        return generateAccessToken(username);
+    }
 
+    public String generateAccessToken(String username) {
+        return gerarToken(username, accessExpiration, "access");
+    }
+
+    public String generateRefreshToken(String username) {
+        return gerarToken(username, refreshExpiration, "refresh");
+    }
+
+    private String gerarToken(String username, Long expiration, String tipo) {
         Algorithm algorithm = Algorithm.HMAC256(secret);
 
         Instant now = Instant.now();
 
         Instant expiresAt = now.plusMillis(expiration);
 
-        return JWT.create().withSubject(username).withIssuedAt(now).withExpiresAt(expiresAt).sign(algorithm);
+        return JWT.create()
+                .withSubject(username)
+                .withClaim("typ", tipo)
+                .withIssuedAt(now)
+                .withExpiresAt(expiresAt)
+                .sign(algorithm);
     }
 
     public String extractUsername(String token) {
-        try {
-            Algorithm algorithm = Algorithm.HMAC256(secret);
-            return JWT.require(algorithm)
-                    .build()
-                    .verify(token)
-                    .getSubject();
-        } catch (com.auth0.jwt.exceptions.TokenExpiredException e) {
-            return JWT.decode(token).getSubject();
-        }
+        Algorithm algorithm = Algorithm.HMAC256(secret);
+        return JWT.require(algorithm)
+                .build()
+                .verify(token)
+                .getSubject();
     }
 
     public boolean isTokenValid(String token) {
+        return isTokenValid(token, "access");
+    }
 
+    public boolean isRefreshTokenValid(String token) {
+        return isTokenValid(token, "refresh");
+    }
+
+    private boolean isTokenValid(String token, String tipo) {
         try {
             Algorithm algorithm = Algorithm.HMAC256(secret);
             JWT.require(algorithm)
+                    .withClaim("typ", tipo)
                     .build()
                     .verify(token);
             return true;

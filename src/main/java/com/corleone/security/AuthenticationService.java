@@ -41,10 +41,12 @@ public class AuthenticationService {
             throw new CredenciaisInvalidasException(ErrorEnum.CREDENCIAIS_INVALIDAS);
         }
 
-        String token = jwtService.generateToken(usuario.getLogin());
+        String token = jwtService.generateAccessToken(usuario.getLogin());
+        String refreshToken = jwtService.generateRefreshToken(usuario.getLogin());
 
         return LoginResponse.builder()
                 .token(token)
+                .refreshToken(refreshToken)
                 .build();
     }
 

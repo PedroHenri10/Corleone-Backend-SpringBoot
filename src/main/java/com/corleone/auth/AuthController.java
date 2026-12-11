@@ -6,10 +6,12 @@ import com.corleone.exceptionhandler.ErrorEnum;
 import com.corleone.usuario.entity.Usuario;
 import com.corleone.usuario.repository.UsuarioRepository;
 import com.corleone.auth.dto.*;
+import com.corleone.exception.CredenciaisInvalidasException;
 import com.corleone.security.AuthenticationService;
 import com.corleone.security.JwtService;
 import com.corleone.shared.dto.ApiResponse;
 import jakarta.validation.Valid;
+import com.auth0.jwt.exceptions.JWTVerificationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -81,11 +83,24 @@ public class AuthController implements AuthApi {
 
     @Override
     @PostMapping("/refresh")
-    public ResponseEntity<ApiResponse<RefreshTokenResponse>> refresh(@RequestBody RefreshTokenRequest request) {
+    public ResponseEntity<ApiResponse<RefreshTokenResponse>> refresh(
+            @Valid @RequestBody RefreshTokenRequest request) {
 
-        String username = jwtService.extractUsername(request.getToken());
+        if (!jwtService.isRefreshTokenValid(request.getToken())) {
+            throw new CredenciaisInvalidasException(ErrorEnum.CREDENCIAIS_INVALIDAS);
+        }
 
-        String novoToken = jwtService.generateToken(username);
+        String username;
+        try {
+            username = jwtService.extractUsername(request.getToken());
+        } catch (JWTVerificationException exception) {
+            throw new CredenciaisInvalidasException(ErrorEnum.CREDENCIAIS_INVALIDAS);
+        }
+
+        usuarioRepository.findByLoginAndAtivoTrue(username)
+                .orElseThrow(() -> new CredenciaisInvalidasException(ErrorEnum.CREDENCIAIS_INVALIDAS));
+
+        String novoToken = jwtService.generateAccessToken(username);
 
         return ResponseEntity.ok(ApiResponse.<RefreshTokenResponse>builder()
                         .success(true)
