@@ -8,29 +8,30 @@ import org.springframework.data.jpa.domain.Specification;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ItemPedidoSpecification {
+public final class ItemPedidoSpecification {
 
     private ItemPedidoSpecification() {
     }
 
     public static Specification<ItemPedido> filtro(ItemPedidoFilter filter) {
+        ItemPedidoFilter filtro = filter == null ? new ItemPedidoFilter() : filter;
         return (root, query, criteriaBuilder) -> {
             List<Predicate> predicates = new ArrayList<>();
 
-            if (filter.getPedidoId() != null) {
+            if (filtro.getPedidoId() != null) {
                 predicates.add(
                         criteriaBuilder.equal(
                                 root.get("pedido").get("id"),
-                                filter.getPedidoId()
+                                filtro.getPedidoId()
                         )
                 );
             }
 
-            if (filter.getProdutoId() != null) {
+            if (filtro.getProdutoId() != null) {
                 predicates.add(
                         criteriaBuilder.equal(
                                 root.get("produto").get("id"),
-                                filter.getProdutoId()
+                                filtro.getProdutoId()
                         )
                 );
             }

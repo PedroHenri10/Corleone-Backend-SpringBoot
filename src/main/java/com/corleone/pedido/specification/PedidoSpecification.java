@@ -10,63 +10,64 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PedidoSpecification {
+public final class PedidoSpecification {
 
     private PedidoSpecification() {
     }
 
     public static Specification<Pedido> filtro(PedidoFilter filter) {
+        PedidoFilter filtro = filter == null ? new PedidoFilter() : filter;
         return (root, query, criteriaBuilder) -> {
             List<Predicate> predicates = new ArrayList<>();
 
-            if (filter.getClienteId() != null) {
+            if (filtro.getClienteId() != null) {
                 predicates.add(
                         criteriaBuilder.equal(
                                 root.get("cliente").get("id"),
-                                filter.getClienteId()
+                                filtro.getClienteId()
                         )
                 );
             }
 
-            if (filter.getFuncionarioId() != null) {
+            if (filtro.getFuncionarioId() != null) {
                 predicates.add(
                         criteriaBuilder.equal(
                                 root.get("funcionario").get("id"),
-                                filter.getFuncionarioId()
+                                filtro.getFuncionarioId()
                         )
                 );
             }
 
-            if (filter.getMesaId() != null) {
+            if (filtro.getMesaId() != null) {
                 predicates.add(
                         criteriaBuilder.equal(
                                 root.get("mesa").get("id"),
-                                filter.getMesaId()
+                                filtro.getMesaId()
                         )
                 );
             }
 
-            if (filter.getTipo() != null) {
+            if (filtro.getTipo() != null) {
                 predicates.add(
                         criteriaBuilder.equal(
                                 root.get("tipo"),
-                                filter.getTipo()
+                                filtro.getTipo()
                         )
                 );
             }
 
-            if (filter.getStatus() != null) {
+            if (filtro.getStatus() != null) {
                 predicates.add(
                         criteriaBuilder.equal(
                                 root.get("status"),
-                                filter.getStatus()
+                                filtro.getStatus()
                         )
                 );
             }
 
-            if (filter.getDataInicial() != null) {
+            if (filtro.getDataInicial() != null) {
                 LocalDateTime dataInicial =
-                        filter.getDataInicial().atStartOfDay();
+                        filtro.getDataInicial().atStartOfDay();
 
                 predicates.add(
                         criteriaBuilder.greaterThanOrEqualTo(
@@ -76,9 +77,9 @@ public class PedidoSpecification {
                 );
             }
 
-            if (filter.getDataFinal() != null) {
+            if (filtro.getDataFinal() != null) {
                 LocalDateTime dataFinal =
-                        filter.getDataFinal().atTime(LocalTime.MAX);
+                        filtro.getDataFinal().atTime(LocalTime.MAX);
 
                 predicates.add(
                         criteriaBuilder.lessThanOrEqualTo(
