@@ -40,7 +40,7 @@ public class ItemPedidoService {
         pedidoValidator.validarPedidoEditavel(pedido);
 
         validator.validarQuantidade(request.getQuantidade());
-        var produto = validator.validarProduto(request.getProdutoId());
+        var produto = validator.validarProdutoAtivo(request.getProdutoId());
 
         ItemPedido item = mapper.toItemEntity(request, produto);
         item.setPedido(pedido);
@@ -64,7 +64,7 @@ public class ItemPedidoService {
         Pedido pedido = item.getPedido();
         pedidoValidator.validarPedidoEditavel(pedido);
 
-        var produto = validator.validarProduto(request.getProdutoId());
+        var produto = validator.validarProdutoAtivo(request.getProdutoId());
 
         mapper.updateItemEntity(item, request, produto);
 

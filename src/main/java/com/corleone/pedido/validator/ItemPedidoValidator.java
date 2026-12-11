@@ -25,6 +25,14 @@ public class ItemPedidoValidator {
         return produtoRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException(ErrorEnum.PRODUTO_NAO_ENCONTRADO));
     }
 
+    public Produto validarProdutoAtivo(Integer id) {
+        Produto produto = validarProduto(id);
+        if (!Boolean.TRUE.equals(produto.getAtivo())) {
+            throw new BusinessException(ErrorEnum.PRODUTO_INATIVO);
+        }
+        return produto;
+    }
+
     public void validarItemPertenceAoPedido(ItemPedido itemPedido, Integer pedidoId) {
         if (itemPedido.getPedido() == null || !itemPedido.getPedido().getId().equals(pedidoId)) {
 
