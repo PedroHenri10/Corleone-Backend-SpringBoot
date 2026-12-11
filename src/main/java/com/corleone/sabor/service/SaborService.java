@@ -8,14 +8,15 @@ import com.corleone.sabor.mapper.SaborMapper;
 import com.corleone.sabor.repository.SaborRepository;
 import com.corleone.sabor.specification.SaborSpecification;
 import com.corleone.sabor.validator.SaborValidator;
-import com.corleone.shared.util.DateUtils;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.*;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -28,13 +29,13 @@ public class SaborService {
 
     public SaborResponse criar(SaborRequest request) {
 
-        validator.validarNomeCadastro(request.getNome());
+        String nome = request.getNome().trim();
+        validator.validarNomeCadastro(nome);
 
         Sabor sabor = mapper.toEntity(request);
-
+        sabor.setNome(nome);
         sabor.setAtivo(true);
-
-        sabor = repository.save(sabor);
+        sabor = salvar(sabor);
 
         return mapper.toResponse(sabor);
     }
@@ -43,11 +44,13 @@ public class SaborService {
 
         Sabor sabor = validator.validarSabor(id);
 
-        validator.validarNomeAtualizacao(id, request.getNome());
+        validator.validarAtivo(sabor);
+        String nome = request.getNome().trim();
+        validator.validarNomeAtualizacao(id, nome);
 
         mapper.updateEntity(sabor, request);
-
-        sabor = repository.save(sabor);
+        sabor.setNome(nome);
+        sabor = salvar(sabor);
 
         return mapper.toResponse(sabor);
     }
@@ -62,8 +65,12 @@ public class SaborService {
     public Page<SaborResumoResponse> listar(SaborFiltro filtro, Pageable pageable
     ) {
         Specification<Sabor> specification = montarSpecification(filtro);
+        Pageable ordenado = pageable.getSort().isSorted()
+                ? pageable
+                : PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
+                Sort.by(Sort.Direction.ASC, "nome"));
 
-        return repository.findAll(specification, pageable).map(mapper::toResumoResponse);
+        return repository.findAll(specification, ordenado).map(mapper::toResumoResponse);
     }
 
     private Specification<Sabor> montarSpecification(SaborFiltro filtro) {
@@ -88,12 +95,16 @@ public class SaborService {
 
         Sabor sabor = validator.validarSabor(id);
 
-        if (Boolean.FALSE.equals(sabor.getAtivo())) {
-            throw new BusinessException(ErrorEnum.SABOR_INATIVO);
-        }
-
+        validator.validarAtivo(sabor);
         sabor.setAtivo(false);
-
         repository.save(sabor);
+    }
+
+    private Sabor salvar(Sabor sabor) {
+        try {
+            return repository.saveAndFlush(sabor);
+        } catch (DataIntegrityViolationException exception) {
+            throw new BusinessException(ErrorEnum.SABOR_JA_CADASTRADO);
+        }
     }
 }

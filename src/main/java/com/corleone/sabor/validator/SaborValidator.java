@@ -1,6 +1,7 @@
 package com.corleone.sabor.validator;
 
 import com.corleone.exception.BusinessException;
+import com.corleone.exception.ResourceNotFoundException;
 import com.corleone.exceptionhandler.ErrorEnum;
 import com.corleone.sabor.entity.Sabor;
 import com.corleone.sabor.repository.SaborRepository;
@@ -17,7 +18,7 @@ public class SaborValidator {
 
         return repository.findById(id)
                 .orElseThrow(() ->
-                        new BusinessException(ErrorEnum.SABOR_NAO_ENCONTRADO));
+                        new ResourceNotFoundException(ErrorEnum.SABOR_NAO_ENCONTRADO));
     }
 
     public void validarNomeCadastro(String nome) {
@@ -31,6 +32,12 @@ public class SaborValidator {
 
         if (repository.existsByNomeIgnoreCaseAndIdNot(nome, id)) {
             throw new BusinessException(ErrorEnum.SABOR_JA_CADASTRADO);
+        }
+    }
+
+    public void validarAtivo(Sabor sabor) {
+        if (!Boolean.TRUE.equals(sabor.getAtivo())) {
+            throw new BusinessException(ErrorEnum.SABOR_INATIVO);
         }
     }
 }
