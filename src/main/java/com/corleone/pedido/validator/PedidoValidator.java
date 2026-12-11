@@ -42,10 +42,26 @@ public class PedidoValidator {
                         new ResourceNotFoundException(ErrorEnum.CLIENTE_NAO_ENCONTRADO));
     }
 
+    public Cliente validarClienteAtivo(Integer id) {
+        Cliente cliente = validarCliente(id);
+        if (!Boolean.TRUE.equals(cliente.getAtivo())) {
+            throw new BusinessException(ErrorEnum.CLIENTE_INATIVO);
+        }
+        return cliente;
+    }
+
     public Funcionario validarFuncionario(Integer id) {
         return funcionarioRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(ErrorEnum.FUNCIONARIO_NAO_ENCONTRADO));
+    }
+
+    public Funcionario validarFuncionarioAtivo(Integer id) {
+        Funcionario funcionario = validarFuncionario(id);
+        if (!Boolean.TRUE.equals(funcionario.getFunAtivo())) {
+            throw new BusinessException(ErrorEnum.FUNCIONARIO_INATIVO);
+        }
+        return funcionario;
     }
 
     public Mesa validarMesa(Integer id) {
@@ -54,16 +70,40 @@ public class PedidoValidator {
                         new ResourceNotFoundException(ErrorEnum.MESA_NAO_ENCONTRADA));
     }
 
+    public Mesa validarMesaAtiva(Integer id) {
+        Mesa mesa = validarMesa(id);
+        if (!Boolean.TRUE.equals(mesa.getAtivo())) {
+            throw new BusinessException(ErrorEnum.MESA_INATIVA);
+        }
+        return mesa;
+    }
+
     public Cupom validarCupom(Integer id) {
         return cupomRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(ErrorEnum.CUPOM_NAO_ENCONTRADO));
     }
 
+    public Cupom validarCupomAtivo(Integer id) {
+        Cupom cupom = validarCupom(id);
+        if (!Boolean.TRUE.equals(cupom.getAtivo())) {
+            throw new BusinessException(ErrorEnum.CUPOM_INATIVO);
+        }
+        return cupom;
+    }
+
     public Pagamento validarPagamento(Integer id) {
         return pagamentoRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(ErrorEnum.PAGAMENTO_NAO_ENCONTRADO));
+    }
+
+    public Pagamento validarPagamentoAtivo(Integer id) {
+        Pagamento pagamento = validarPagamento(id);
+        if (!Boolean.TRUE.equals(pagamento.getAtivo())) {
+            throw new BusinessException(ErrorEnum.PAGAMENTO_INATIVO);
+        }
+        return pagamento;
     }
 
     public void validarPedidoEditavel(Pedido pedido) {
@@ -75,18 +115,32 @@ public class PedidoValidator {
     }
 
     public void validarPedidoCancelavel(Pedido pedido) {
-        if (StatusPedido.FINALIZADO.equals(pedido.getStatus())
-                || StatusPedido.CANCELADO.equals(pedido.getStatus())) {
-
+        if (pedido.getStatus() != StatusPedido.ABERTO
+                && pedido.getStatus() != StatusPedido.EM_PREPARO
+                && pedido.getStatus() != StatusPedido.PRONTO) {
             throw new BusinessException(ErrorEnum.PEDIDO_NAO_CANCELAVEL);
         }
     }
 
     public void validarPedidoFinalizavel(Pedido pedido) {
-        if (StatusPedido.FINALIZADO.equals(pedido.getStatus())
-                || StatusPedido.CANCELADO.equals(pedido.getStatus())) {
-
+        if (pedido.getStatus() != StatusPedido.PRONTO
+                && pedido.getStatus() != StatusPedido.EM_ENTREGA) {
             throw new BusinessException(ErrorEnum.PEDIDO_NAO_FINALIZAVEL);
+        }
+    }
+
+    public void validarTransicaoStatus(StatusPedido atual, StatusPedido novo) {
+        boolean permitida = switch (atual) {
+            case ABERTO -> novo == StatusPedido.EM_PREPARO || novo == StatusPedido.CANCELADO;
+            case EM_PREPARO -> novo == StatusPedido.PRONTO || novo == StatusPedido.CANCELADO;
+            case PRONTO -> novo == StatusPedido.EM_ENTREGA
+                    || novo == StatusPedido.FINALIZADO
+                    || novo == StatusPedido.CANCELADO;
+            case EM_ENTREGA -> novo == StatusPedido.FINALIZADO;
+            case FINALIZADO, CANCELADO -> false;
+        };
+        if (!permitida) {
+            throw new BusinessException(ErrorEnum.STATUS_PEDIDO_INVALIDO);
         }
     }
 }
