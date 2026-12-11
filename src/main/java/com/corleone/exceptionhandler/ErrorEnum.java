@@ -29,6 +29,16 @@ public enum ErrorEnum {
             1003,
             "Regra de negócio violada"
     ),
+    NAO_AUTENTICADO(
+            HttpStatus.UNAUTHORIZED,
+            1004,
+            "Autenticação necessária"
+    ),
+    ACESSO_NEGADO(
+            HttpStatus.FORBIDDEN,
+            1005,
+            "Acesso negado"
+    ),
 
     USUARIO_NAO_ENCONTRADO(
             HttpStatus.NOT_FOUND,
