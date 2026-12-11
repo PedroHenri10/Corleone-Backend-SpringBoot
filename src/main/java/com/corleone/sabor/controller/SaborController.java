@@ -5,6 +5,7 @@ import com.corleone.sabor.dto.*;
 import com.corleone.sabor.service.SaborService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -38,7 +39,8 @@ public class SaborController implements SaborApi {
     @Override
     @GetMapping
     @PreAuthorize("hasAuthority('SABOR_VISUALIZAR')")
-    public ResponseEntity<Page<SaborResumoResponse>> listar(SaborFiltro filtro, Pageable pageable) {
+    public ResponseEntity<Page<SaborResumoResponse>> listar(@ParameterObject SaborFiltro filtro,
+                                                             @ParameterObject Pageable pageable) {
 
         return ResponseEntity.ok(service.listar(filtro, pageable));
     }
