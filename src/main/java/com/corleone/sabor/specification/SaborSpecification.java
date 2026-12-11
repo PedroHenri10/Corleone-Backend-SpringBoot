@@ -3,7 +3,10 @@ package com.corleone.sabor.specification;
 import com.corleone.sabor.entity.Sabor;
 import org.springframework.data.jpa.domain.Specification;
 
-public class SaborSpecification {
+public final class SaborSpecification {
+
+    private SaborSpecification() {
+    }
 
     public static Specification<Sabor> nome(String nome) {
 
@@ -13,7 +16,7 @@ public class SaborSpecification {
                 return null;
             }
 
-            return cb.like(cb.lower(root.get("nome")), "%" + nome.toLowerCase() + "%");
+            return cb.like(cb.lower(root.get("nome")), "%" + nome.trim().toLowerCase() + "%");
         };
     }
 
@@ -25,7 +28,9 @@ public class SaborSpecification {
                 return null;
             }
 
-            return cb.equal(root.get("ativo"), ativo);
+            return Boolean.FALSE.equals(ativo)
+                    ? cb.isFalse(root.get("ativo"))
+                    : cb.isTrue(root.get("ativo"));
         };
     }
 
