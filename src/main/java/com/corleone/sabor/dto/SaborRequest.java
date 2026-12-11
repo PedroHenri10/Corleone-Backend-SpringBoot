@@ -13,12 +13,12 @@ import lombok.*;
 @Schema(description = "Dados para cadastro e atualização de um sabor.")
 public class SaborRequest {
 
-    @NotBlank
-    @Size(max = 100)
+    @NotBlank(message = "O nome do sabor é obrigatório.")
+    @Size(max = 100, message = "O nome do sabor deve ter no máximo 100 caracteres.")
     @Schema(description = "Nome do sabor.", example = "Calabresa", requiredMode = Schema.RequiredMode.REQUIRED)
     private String nome;
 
-    @Size(max = 255)
+    @Size(max = 255, message = "A descrição deve ter no máximo 255 caracteres.")
     @Schema(description = "Descrição do sabor.", example = "Calabresa, cebola e mussarela.")
     private String descricao;
 }
