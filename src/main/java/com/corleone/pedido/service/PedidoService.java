@@ -3,6 +3,7 @@ package com.corleone.pedido.service;
 import com.corleone.exception.BusinessException;
 import com.corleone.exceptionhandler.ErrorEnum;
 import com.corleone.pedido.dto.HistoricoPedidoRequest;
+import com.corleone.pedido.dto.ItemPedidoRequest;
 import com.corleone.pedido.dto.PedidoFilter;
 import com.corleone.pedido.dto.PedidoRequest;
 import com.corleone.pedido.dto.PedidoResponse;
@@ -17,7 +18,9 @@ import com.corleone.shared.enums.StatusPedido;
 import com.corleone.shared.util.DateUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,25 +37,25 @@ public class PedidoService {
     private final PedidoMapper mapper;
     private final PedidoValidator validator;
     private final HistoricoPedidoService historicoPedidoService;
-    private final PedidoRepository pedidoRepository;
+    private final ItemPedidoService itemPedidoService;
 
     public PedidoResponse criar(PedidoRequest request) {
-        var funcionario = validator.validarFuncionario(request.getFuncionarioId());
+        var funcionario = validator.validarFuncionarioAtivo(request.getFuncionarioId());
 
         var cliente = request.getClienteId() != null
-                ? validator.validarCliente(request.getClienteId())
+                ? validator.validarClienteAtivo(request.getClienteId())
                 : null;
 
         var mesa = request.getMesaId() != null
-                ? validator.validarMesa(request.getMesaId())
+                ? validator.validarMesaAtiva(request.getMesaId())
                 : null;
 
         var cupom = request.getCupomId() != null
-                ? validator.validarCupom(request.getCupomId())
+                ? validator.validarCupomAtivo(request.getCupomId())
                 : null;
 
         var pagamento = request.getPagamentoId() != null
-                ? validator.validarPagamento(request.getPagamentoId())
+                ? validator.validarPagamentoAtivo(request.getPagamentoId())
                 : null;
 
         Pedido pedido = mapper.toEntity(
@@ -71,6 +74,12 @@ public class PedidoService {
 
         pedido = repository.save(pedido);
 
+        if (request.getItens() != null) {
+            for (ItemPedidoRequest item : request.getItens()) {
+                itemPedidoService.criar(pedido.getId(), item);
+            }
+        }
+
         return mapper.toResponse(pedido);
     }
 
@@ -78,22 +87,22 @@ public class PedidoService {
         Pedido pedido = validator.validarPedido(id);
         validator.validarPedidoEditavel(pedido);
 
-        var funcionario = validator.validarFuncionario(request.getFuncionarioId());
+        var funcionario = validator.validarFuncionarioAtivo(request.getFuncionarioId());
 
         var cliente = request.getClienteId() != null
-                ? validator.validarCliente(request.getClienteId())
+                ? validator.validarClienteAtivo(request.getClienteId())
                 : null;
 
         var mesa = request.getMesaId() != null
-                ? validator.validarMesa(request.getMesaId())
+                ? validator.validarMesaAtiva(request.getMesaId())
                 : null;
 
         var cupom = request.getCupomId() != null
-                ? validator.validarCupom(request.getCupomId())
+                ? validator.validarCupomAtivo(request.getCupomId())
                 : null;
 
         var pagamento = request.getPagamentoId() != null
-                ? validator.validarPagamento(request.getPagamentoId())
+                ? validator.validarPagamentoAtivo(request.getPagamentoId())
                 : null;
 
         mapper.updateEntity(
@@ -115,12 +124,17 @@ public class PedidoService {
     @Transactional(readOnly = true)
     public Page<PedidoResumoResponse> listar(PedidoFilter filtro, Pageable pageable) {
 
-        return pedidoRepository.findAll(PedidoSpecification.filtro(filtro), pageable).map(mapper::toResumoResponse);
+        Pageable ordenado = pageable.getSort().isSorted()
+                ? pageable
+                : PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
+                Sort.by(Sort.Direction.DESC, "dataCriacao"));
+        return repository.findAll(PedidoSpecification.filtro(filtro), ordenado).map(mapper::toResumoResponse);
     }
 
     public PedidoResponse cancelar(Integer id) {
         Pedido pedido = validator.validarPedido(id);
         validator.validarPedidoCancelavel(pedido);
+        validator.validarTransicaoStatus(pedido.getStatus(), StatusPedido.CANCELADO);
 
         alterarStatusInterno(pedido, StatusPedido.CANCELADO, null);
 
@@ -130,6 +144,7 @@ public class PedidoService {
     public PedidoResponse finalizar(Integer id) {
         Pedido pedido = validator.validarPedido(id);
         validator.validarPedidoFinalizavel(pedido);
+        validator.validarTransicaoStatus(pedido.getStatus(), StatusPedido.FINALIZADO);
 
         alterarStatusInterno(pedido, StatusPedido.FINALIZADO, null);
 
@@ -144,6 +159,7 @@ public class PedidoService {
             throw new BusinessException(ErrorEnum.STATUS_PEDIDO_INVALIDO);
         }
 
+        validator.validarTransicaoStatus(pedido.getStatus(), status);
         alterarStatusInterno(pedido, status, null);
 
         return mapper.toResponse(repository.save(pedido));

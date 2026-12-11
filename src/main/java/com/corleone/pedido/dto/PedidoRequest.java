@@ -4,6 +4,7 @@ import com.corleone.shared.enums.TipoPedido;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.Valid;
 import lombok.*;
 
 import java.util.List;
@@ -41,5 +42,5 @@ public class PedidoRequest {
     private String observacao;
 
     @Schema(description = "Itens que compõem o pedido.")
-    private List<ItemPedidoRequest> itens;
+    private List<@Valid ItemPedidoRequest> itens;
 }
