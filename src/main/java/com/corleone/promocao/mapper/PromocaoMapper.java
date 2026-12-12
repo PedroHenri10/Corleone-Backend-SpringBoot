@@ -37,6 +37,6 @@ public interface PromocaoMapper {
     @Mapping(target = "percentual", source = "request.percentual")
     @Mapping(target = "dataInicio", source = "request.dataInicio")
     @Mapping(target = "dataFim", source = "request.dataFim")
-    @Mapping(target = "ativa", source = "request.ativa")
+    @Mapping(target = "ativa", ignore = true)
     void updateEntity(@MappingTarget Promocao promocao, PromocaoRequest request, Produto produto);
 }
