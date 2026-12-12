@@ -25,21 +25,22 @@ public class Promocao {
     @JoinColumn(name = "pro_id", nullable = false)
     private Produto produto;
 
-    @Column(name = "prm_nome", length = 120)
+    @Column(name = "prm_nome", nullable = false, length = 120)
     private String nome;
 
     @Column(name = "prm_descricao", length = 255)
     private String descricao;
 
-    @Column(name = "prm_percentual", precision = 5, scale = 2)
+    @Column(name = "prm_percentual", nullable = false, precision = 5, scale = 2)
     private BigDecimal percentual;
 
-    @Column(name = "prm_data_inicio")
+    @Column(name = "prm_data_inicio", nullable = false)
     private LocalDateTime dataInicio;
 
-    @Column(name = "prm_data_fim")
+    @Column(name = "prm_data_fim", nullable = false)
     private LocalDateTime dataFim;
 
-    @Column(name = "prm_ativa")
-    private Boolean ativa;
+    @Builder.Default
+    @Column(name = "prm_ativa", nullable = false)
+    private Boolean ativa = true;
 }
