@@ -28,6 +28,14 @@ public class PromocaoValidator {
         return produtoRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException(ErrorEnum.PRODUTO_NAO_ENCONTRADO));
     }
 
+    public Produto validarProdutoAtivo(Integer id) {
+        Produto produto = validarProduto(id);
+        if (!Boolean.TRUE.equals(produto.getAtivo())) {
+            throw new BusinessException(ErrorEnum.PRODUTO_INATIVO);
+        }
+        return produto;
+    }
+
     public void validarProdutoJaPromocionado(Integer produtoId) {
         if (repository.existsByProdutoId(produtoId)) {
             throw new BusinessException(ErrorEnum.PRODUTO_JA_EM_PROMOCAO);
@@ -50,7 +58,7 @@ public class PromocaoValidator {
     }
 
     public void validarPromocaoAtiva(Promocao promocao) {
-        if (Boolean.FALSE.equals(promocao.getAtiva())) {
+        if (!Boolean.TRUE.equals(promocao.getAtiva())) {
             throw new BusinessException(ErrorEnum.PROMOCAO_INATIVA);
         }
     }
