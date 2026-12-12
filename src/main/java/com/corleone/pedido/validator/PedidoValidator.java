@@ -110,9 +110,7 @@ public class PedidoValidator {
         if (pedido.getStatus() == null) {
             throw new BusinessException(ErrorEnum.STATUS_PEDIDO_INVALIDO);
         }
-        if (StatusPedido.FINALIZADO.equals(pedido.getStatus())
-                || StatusPedido.CANCELADO.equals(pedido.getStatus())) {
-
+        if (pedido.getStatus().finalizado()) {
             throw new BusinessException(ErrorEnum.PEDIDO_NAO_EDITAVEL);
         }
     }
@@ -136,16 +134,7 @@ public class PedidoValidator {
         if (atual == null || novo == null) {
             throw new BusinessException(ErrorEnum.STATUS_PEDIDO_INVALIDO);
         }
-        boolean permitida = switch (atual) {
-            case ABERTO -> novo == StatusPedido.EM_PREPARO || novo == StatusPedido.CANCELADO;
-            case EM_PREPARO -> novo == StatusPedido.PRONTO || novo == StatusPedido.CANCELADO;
-            case PRONTO -> novo == StatusPedido.EM_ENTREGA
-                    || novo == StatusPedido.FINALIZADO
-                    || novo == StatusPedido.CANCELADO;
-            case EM_ENTREGA -> novo == StatusPedido.FINALIZADO;
-            case FINALIZADO, CANCELADO -> false;
-        };
-        if (!permitida) {
+        if (!atual.permiteTransicaoPara(novo)) {
             throw new BusinessException(ErrorEnum.STATUS_PEDIDO_INVALIDO);
         }
     }
