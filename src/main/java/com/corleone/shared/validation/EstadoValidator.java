@@ -4,6 +4,7 @@ import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
 import java.util.Set;
+import java.util.Locale;
 
 public class EstadoValidator implements ConstraintValidator<EstadoValido, String> {
 
@@ -24,6 +25,6 @@ public class EstadoValidator implements ConstraintValidator<EstadoValido, String
             return true;
         }
 
-        return UFS.contains(value.trim().toUpperCase());
+        return UFS.contains(value.trim().toUpperCase(Locale.ROOT));
     }
 }
