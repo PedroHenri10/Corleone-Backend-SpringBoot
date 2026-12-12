@@ -6,7 +6,10 @@ import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDateTime;
 
-public class PromocaoSpecification {
+public final class PromocaoSpecification {
+
+    private PromocaoSpecification() {
+    }
 
     public static Specification<Promocao> produtoId(Integer produtoId) {
         return (root, query, cb) ->
@@ -16,12 +19,14 @@ public class PromocaoSpecification {
     public static Specification<Promocao> nome(String nome) {
         return (root, query, cb) ->
                 nome == null || nome.isBlank() ? null : cb.like(cb.lower(root.get("nome")),
-                        "%" + nome.toLowerCase() + "%");
+                        "%" + nome.trim().toLowerCase() + "%");
     }
 
     public static Specification<Promocao> ativa(Boolean ativa) {
         return (root, query, cb) ->
-                ativa == null ? null : cb.equal(root.get("ativa"), ativa);
+                ativa == null ? null : Boolean.FALSE.equals(ativa)
+                        ? cb.isFalse(root.get("ativa"))
+                        : cb.isTrue(root.get("ativa"));
     }
 
     public static Specification<Promocao> dataInicio(LocalDateTime dataInicio) {
@@ -51,11 +56,12 @@ public class PromocaoSpecification {
 
     public static Specification<Promocao> filtro(PromocaoFilter filter) {
 
-        if (filter == null) {
-            return null;
-        }
-
-        return Specification.where(produtoId(filter.getProdutoId())).and(nome(filter.getNome()))
-                .and(ativa(filter.getAtiva())).and(dataInicio(filter.getDataInicio())).and(dataFim(filter.getDataFim()));
+        PromocaoFilter filtro = filter == null ? new PromocaoFilter() : filter;
+        Specification<Promocao> specification = Specification.where(produtoId(filtro.getProdutoId()))
+                .and(nome(filtro.getNome()))
+                .and(ativa(filtro.getAtiva() == null ? true : filtro.getAtiva()))
+                .and(dataInicio(filtro.getDataInicio()))
+                .and(dataFim(filtro.getDataFim()));
+        return specification;
     }
 }

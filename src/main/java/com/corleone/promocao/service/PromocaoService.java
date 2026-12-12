@@ -11,9 +11,15 @@ import com.corleone.promocao.specification.PromocaoSpecification;
 import com.corleone.promocao.validator.PromocaoValidator;
 import com.corleone.produto.entity.Produto;
 import com.corleone.shared.util.DateUtils;
-import jakarta.transaction.Transactional;
+import com.corleone.exceptionhandler.ErrorEnum;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -29,32 +35,27 @@ public class PromocaoService {
 
    public PromocaoResponse criar(PromocaoRequest request){
        validator.validarProdutoJaPromocionado(request.getProdutoId());
-
        validator.validarPercentual(request.getPercentual());
 
        validator.validarPeriodo(request.getDataInicio(), request.getDataFim());
 
-       Produto produto = validator.validarProduto(request.getProdutoId());
+       Produto produto = validator.validarProdutoAtivo(request.getProdutoId());
 
        Promocao promocao = mapper.toEntity(request, produto);
-
-       if (promocao.getAtiva() == null) {
-           promocao.setAtiva(true);
-       }
-
-       promocao = repository.save(promocao);
+       promocao.setAtiva(true);
+       promocao = salvar(promocao);
 
        return mapper.toResponse(promocao);
    }
 
    public PromocaoResponse atualizar(Integer id, PromocaoRequest request){
        Promocao promocao = validator.validarPromocao(id);
-
+       validator.validarPromocaoAtiva(promocao);
        validator.validarPercentual(request.getPercentual());
 
        validator.validarPeriodo(request.getDataInicio(), request.getDataFim());
 
-       Produto produto = validator.validarProduto(request.getProdutoId());
+       Produto produto = validator.validarProdutoAtivo(request.getProdutoId());
 
        if(!promocao.getProduto().getId().equals(request.getProdutoId())){
            validator.validarProdutoJaPromocionado(request.getProdutoId());
@@ -62,7 +63,7 @@ public class PromocaoService {
 
        mapper.updateEntity(promocao, request, produto);
 
-       promocao = repository.save(promocao);
+       promocao = salvar(promocao);
 
        return mapper.toResponse(promocao);
    }
@@ -73,9 +74,13 @@ public class PromocaoService {
         return mapper.toResponse(promocao);
    }
 
-    public List<PromocaoResumoResponse> listar(PromocaoFilter filter){
-
-        return repository.findAll(PromocaoSpecification.filtro(filter)).stream().map(mapper::toResumoResponse).toList();
+    public Page<PromocaoResumoResponse> listar(PromocaoFilter filter, Pageable pageable){
+        Pageable ordenado = pageable.getSort().isSorted()
+                ? pageable
+                : PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
+                Sort.by(Sort.Direction.ASC, "dataInicio"));
+        return repository.findAll(PromocaoSpecification.filtro(filter), ordenado)
+                .map(mapper::toResumoResponse);
     }
 
     public List<PromocaoResumoResponse> listarAtivas(){
@@ -102,7 +107,7 @@ public class PromocaoService {
 
         promocao.setAtiva(true);
 
-        promocao = repository.save(promocao);
+        promocao = repository.saveAndFlush(promocao);
 
         return mapper.toResponse(promocao);
     }
@@ -113,14 +118,16 @@ public class PromocaoService {
 
         promocao.setAtiva(false);
 
-        promocao = repository.save(promocao);
+        promocao = repository.saveAndFlush(promocao);
 
         return mapper.toResponse(promocao);
     }
 
-    public void excluir(Integer id){
-       Promocao promocao = validator.validarPromocao(id);
-
-       repository.delete(promocao);
+    private Promocao salvar(Promocao promocao) {
+       try {
+           return repository.saveAndFlush(promocao);
+       } catch (DataIntegrityViolationException exception) {
+           throw new com.corleone.exception.BusinessException(ErrorEnum.PRODUTO_JA_EM_PROMOCAO);
+       }
     }
 }
