@@ -11,6 +11,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -19,7 +22,7 @@ public interface PromocaoApi {
 
     @Operation(summary = "Cadastrar promoção", description = "Realiza o cadastro de uma nova promoção.", responses = {
                     @ApiResponse(
-                            responseCode = "200",
+                            responseCode = "201",
                             description = "Promoção cadastrada com sucesso.",
                             content = @Content(
                                     schema = @Schema(
@@ -72,7 +75,8 @@ public interface PromocaoApi {
                     )
             }
     )
-    ResponseEntity<List<PromocaoResumoResponse>> listar(PromocaoFilter filter);
+    ResponseEntity<Page<PromocaoResumoResponse>> listar(@ParameterObject PromocaoFilter filter,
+                                                        @ParameterObject Pageable pageable);
 
 
     @Operation(summary = "Atualizar promoção", description = "Atualiza os dados de uma promoção existente.", responses = {
@@ -126,19 +130,6 @@ public interface PromocaoApi {
             }
     )
     ResponseEntity<PromocaoResponse> desativar(@Parameter(description = "ID da promoção.", example = "1") Integer id);
-
-    @Operation(summary = "Excluir promoção", description = "Remove uma promoção do sistema.", responses = {
-                    @ApiResponse(
-                            responseCode = "204",
-                            description = "Promoção excluída com sucesso."
-                    ),
-                    @ApiResponse(
-                            responseCode = "404",
-                            description = "Promoção não encontrada."
-                    )
-            }
-    )
-    ResponseEntity<Void> excluir(@Parameter(description = "ID da promoção.", example = "1") Integer id);
 
     @Operation(summary = "Listar promoções ativas", description = "Retorna todas as promoções atualmente marcadas como ativas.",
             responses = {

@@ -6,7 +6,12 @@ import com.corleone.promocao.dto.PromocaoRequest;
 import com.corleone.promocao.dto.PromocaoResponse;
 import com.corleone.promocao.dto.PromocaoResumoResponse;
 import com.corleone.promocao.service.PromocaoService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -23,9 +28,9 @@ public class PromocaoController implements PromocaoApi {
     @Override
     @PostMapping
     @PreAuthorize("hasAuthority('PROMOCAO_CRIAR')")
-    public ResponseEntity<PromocaoResponse> criar(@RequestBody PromocaoRequest request) {
+    public ResponseEntity<PromocaoResponse> criar(@Valid @RequestBody PromocaoRequest request) {
 
-        return ResponseEntity.ok(service.criar(request)
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.criar(request)
         );
     }
 
@@ -40,15 +45,17 @@ public class PromocaoController implements PromocaoApi {
     @Override
     @GetMapping
     @PreAuthorize("hasAuthority('PROMOCAO_VISUALIZAR')")
-    public ResponseEntity<List<PromocaoResumoResponse>> listar(PromocaoFilter filter) {
+    public ResponseEntity<Page<PromocaoResumoResponse>> listar(@ParameterObject PromocaoFilter filter,
+                                                                @ParameterObject Pageable pageable) {
 
-        return ResponseEntity.ok(service.listar(filter));
+        return ResponseEntity.ok(service.listar(filter, pageable));
     }
 
     @Override
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('PROMOCAO_EDITAR')")
-    public ResponseEntity<PromocaoResponse> atualizar(@PathVariable Integer id, @RequestBody PromocaoRequest request) {
+    public ResponseEntity<PromocaoResponse> atualizar(@PathVariable Integer id,
+                                                       @Valid @RequestBody PromocaoRequest request) {
 
         return ResponseEntity.ok(service.atualizar(id, request));
     }
@@ -67,16 +74,6 @@ public class PromocaoController implements PromocaoApi {
     public ResponseEntity<PromocaoResponse> desativar(@PathVariable Integer id) {
 
         return ResponseEntity.ok(service.desativar(id));
-    }
-
-    @Override
-    @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('PROMOCAO_EXCLUIR')")
-    public ResponseEntity<Void> excluir(@PathVariable Integer id) {
-
-        service.excluir(id);
-
-        return ResponseEntity.noContent().build();
     }
 
     @Override
