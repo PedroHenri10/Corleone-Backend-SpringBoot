@@ -2,10 +2,16 @@ package com.corleone.produto.mapper;
 
 import com.corleone.categoria.entity.Categoria;
 import com.corleone.fornecedor.entity.Fornecedor;
+import com.corleone.produto.dto.ProdutoIngredienteResponse;
 import com.corleone.produto.dto.ProdutoRequest;
 import com.corleone.produto.dto.ProdutoResponse;
 import com.corleone.produto.dto.ProdutoResumoResponse;
+import com.corleone.produto.dto.ProdutoSaborResponse;
+import com.corleone.produto.dto.ProdutoTamanhoResponse;
 import com.corleone.produto.entity.Produto;
+import com.corleone.produto.entity.ProdutoIngrediente;
+import com.corleone.produto.entity.ProdutoSabor;
+import com.corleone.produto.entity.ProdutoTamanho;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
@@ -43,8 +49,19 @@ public interface ProdutoMapper {
 
     @Mapping(target = "id", source = "id")
     @Mapping(target = "categoria", source = "categoria.catNome")
-    @Mapping(target = "fornecedor", source = "fornecedor.forNome")
     ProdutoResumoResponse toResumoResponse(Produto produto);
+
+    @Mapping(target = "id", source = "id")
+    @Mapping(target = "nome", source = "sabor.nome")
+    ProdutoSaborResponse toSaborResponse(ProdutoSabor vinculo);
+
+    @Mapping(target = "id", source = "id")
+    @Mapping(target = "nome", source = "tamanho.nome")
+    ProdutoTamanhoResponse toTamanhoResponse(ProdutoTamanho vinculo);
+
+    @Mapping(target = "id", source = "id")
+    @Mapping(target = "nome", source = "ingrediente.nome")
+    ProdutoIngredienteResponse toIngredienteResponse(ProdutoIngrediente vinculo);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "ativo", ignore = true)
