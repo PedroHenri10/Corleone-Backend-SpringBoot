@@ -8,6 +8,7 @@ import com.corleone.produto.dto.ProdutoResumoResponse;
 import com.corleone.produto.service.ProdutoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -39,7 +40,8 @@ public class ProdutoController implements ProdutoApi {
     @Override
     @GetMapping
     @PreAuthorize("hasAuthority('PRODUTO_VISUALIZAR')")
-    public ResponseEntity<Page<ProdutoResumoResponse>> listar(ProdutoFilter filtro, Pageable pageable) {
+    public ResponseEntity<Page<ProdutoResumoResponse>> listar(@ParameterObject ProdutoFilter filtro,
+                                                               @ParameterObject Pageable pageable) {
         return ResponseEntity.ok(service.listar(filtro, pageable));
     }
 
