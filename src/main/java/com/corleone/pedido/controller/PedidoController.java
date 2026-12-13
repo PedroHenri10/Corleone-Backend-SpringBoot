@@ -14,6 +14,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -26,7 +27,7 @@ public class PedidoController implements PedidoApi {
     @Override
     @PostMapping
     @PreAuthorize("hasAuthority('PEDIDO_CRIAR')")
-    public ResponseEntity<PedidoResponse> criar(@Valid @RequestBody PedidoRequest request) {
+    public ResponseEntity<PedidoResponse> criar(@Validated(PedidoRequest.Criacao.class) @RequestBody PedidoRequest request) {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(pedidoService.criar(request));
     }

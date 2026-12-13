@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.Valid;
+import jakarta.validation.groups.Default;
 import lombok.*;
 
 import java.util.List;
@@ -16,6 +17,9 @@ import java.util.List;
 @AllArgsConstructor
 @Schema(description = "DTO utilizado para cadastro e atualização de pedidos.")
 public class PedidoRequest {
+
+    public interface Criacao extends Default {
+    }
 
     @Schema(description = "ID do cliente.", example = "1")
     private Integer clienteId;
@@ -42,5 +46,5 @@ public class PedidoRequest {
     private String observacao;
 
     @Schema(description = "Itens que compõem o pedido.")
-    private List<@Valid ItemPedidoRequest> itens;
+    private List<@NotNull(groups = Criacao.class) @Valid ItemPedidoRequest> itens;
 }
