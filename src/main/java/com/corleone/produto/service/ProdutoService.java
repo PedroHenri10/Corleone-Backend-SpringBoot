@@ -21,18 +21,34 @@ import com.corleone.shared.util.DateUtils;
 import com.corleone.tamanho.entity.Tamanho;
 import com.corleone.tamanho.repository.TamanhoRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class ProdutoService {
+
+    private static final int MYSQL_CHAVE_DUPLICADA = 1062;
+    // V4__produto.sql: UNIQUE sem nome explítico gera a chave pro_cod no MySQL.
+    private static final Pattern CHAVE_CODIGO = Pattern.compile(" for key '(?:produto\\.)?pro_cod'\\z");
 
     private final ProdutoRepository repository;
 
@@ -52,11 +68,8 @@ public class ProdutoService {
 
     private final ProdutoIngredienteRepository produtoIngredienteRepository;
 
-    private final ProdutoSaborRepository produtoSaborRepository;
-
-    private final ProdutoTamanhoRepository produtoTamanhoRepository;
-
     public ProdutoResponse criar(ProdutoRequest request) {
+        validator.validarVinculos(request);
         validator.validarCodigoCadastro(request.getCodigo());
 
         Fornecedor fornecedor = fornecedorRepository.findById(request.getFornecedorId())
@@ -70,19 +83,23 @@ public class ProdutoService {
         validator.validarCategoriaAtiva(categoria);
 
         Produto produto = mapper.toEntity(request, fornecedor, categoria);
+        LocalDateTime agora = LocalDateTime.now(DateUtils.BR_ZONE);
 
         produto.setAtivo(true);
-        produto.setDataCriacao(LocalDateTime.now(DateUtils.BR_ZONE));
-
-        produto = repository.save(produto);
-
+        produto.setDataCriacao(agora);
         produto.setSabores(montarSabores(produto, request));
-        produto.setIngredientes(montarIngredientes(produto, request));
         produto.setTamanhos(montarTamanhos(produto, request));
+        produto.setIngredientes(new ArrayList<>());
+        List<ProdutoIngrediente> ingredientes = request.getIngredientes() == null
+                ? List.of()
+                : montarIngredientes(produto, request, agora);
 
-        produtoSaborRepository.saveAll(produto.getSabores());
-        produtoIngredienteRepository.saveAll(produto.getIngredientes());
-        produtoTamanhoRepository.saveAll(produto.getTamanhos());
+        try {
+            produto = repository.saveAndFlush(produto);
+            incluirIngredientes(produto, ingredientes);
+        } catch (DataIntegrityViolationException falha) {
+            throw traduzirConflitoCodigo(falha);
+        }
 
         return mapper.toResponse(produto);
     }
@@ -90,6 +107,7 @@ public class ProdutoService {
     public ProdutoResponse atualizar(Integer id, ProdutoRequest request) {
         Produto produto = validator.validarProduto(id);
 
+        validator.validarVinculos(request);
         validator.validarCodigoAtualizacao(id, request.getCodigo());
 
         Fornecedor fornecedor = fornecedorRepository.findById(request.getFornecedorId())
@@ -102,13 +120,22 @@ public class ProdutoService {
 
         validator.validarCategoriaAtiva(categoria);
 
+        LocalDateTime agora = LocalDateTime.now(DateUtils.BR_ZONE);
+        List<ProdutoSabor> sabores = montarSabores(produto, request);
+        List<ProdutoTamanho> tamanhos = montarTamanhos(produto, request);
+        List<ProdutoIngrediente> ingredientes = request.getIngredientes() == null
+                ? null
+                : montarIngredientes(produto, request, agora);
+
         mapper.updateEntity(produto, request, fornecedor, categoria);
+        produto.setDataAtualizacao(agora);
 
-        produto.setDataAtualizacao(LocalDateTime.now(DateUtils.BR_ZONE));
-
-        atualizarRelacionamentos(produto, request);
-
-        produto = repository.save(produto);
+        try {
+            atualizarRelacionamentos(produto, sabores, tamanhos, ingredientes);
+            repository.flush();
+        } catch (DataIntegrityViolationException falha) {
+            throw traduzirConflitoCodigo(falha);
+        }
 
         return mapper.toResponse(produto);
     }
@@ -157,11 +184,10 @@ public class ProdutoService {
                             .build();
 
                 })
-                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
-
-    private List<ProdutoIngrediente> montarIngredientes(Produto produto, ProdutoRequest request) {
+    private List<ProdutoIngrediente> montarIngredientes(Produto produto, ProdutoRequest request, LocalDateTime agora) {
         return request.getIngredientes()
                 .stream()
                 .map(item -> {
@@ -176,7 +202,7 @@ public class ProdutoService {
                             .ingrediente(ingrediente)
                             .quantidade(item.getQuantidade())
                             .unidade(item.getUnidade())
-                            .dataCriacao(LocalDateTime.now(DateUtils.BR_ZONE))
+                            .dataCriacao(agora)
                             .build();
 
                 })
@@ -200,21 +226,81 @@ public class ProdutoService {
                             .build();
 
                 })
-                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
-    private void atualizarRelacionamentos(Produto produto, ProdutoRequest request) {
-        produtoSaborRepository.deleteAll(produto.getSabores());
+    private void atualizarRelacionamentos(Produto produto, List<ProdutoSabor> sabores,
+                                           List<ProdutoTamanho> tamanhos, List<ProdutoIngrediente> ingredientes) {
+        Alteracoes<ProdutoSabor> alteracoesSabores = reconciliarVinculos(produto.getSabores(), sabores,
+                vinculo -> vinculo.getSabor().getId(), (atual, solicitado) -> {});
+        produto.getSabores().addAll(alteracoesSabores.novos());
 
-        produtoIngredienteRepository.deleteAll(produto.getIngredientes());
+        Alteracoes<ProdutoTamanho> alteracoesTamanhos = reconciliarVinculos(produto.getTamanhos(), tamanhos,
+                vinculo -> vinculo.getTamanho().getId(), (atual, solicitado) -> atual.setPreco(solicitado.getPreco()));
+        produto.getTamanhos().addAll(alteracoesTamanhos.novos());
 
-        produtoTamanhoRepository.deleteAll(produto.getTamanhos());
-
-        produto.setSabores(montarSabores(produto, request));
-
-        produto.setIngredientes(montarIngredientes(produto, request));
-
-        produto.setTamanhos(montarTamanhos(produto, request));
+        if (ingredientes != null) {
+            Alteracoes<ProdutoIngrediente> alteracoes = reconciliarVinculos(produto.getIngredientes(), ingredientes,
+                    vinculo -> vinculo.getIngrediente().getId(), (atual, solicitado) -> {
+                        atual.setQuantidade(solicitado.getQuantidade());
+                        atual.setUnidade(solicitado.getUnidade());
+                    });
+            if (!alteracoes.removidos().isEmpty()) {
+                produtoIngredienteRepository.deleteAll(alteracoes.removidos());
+            }
+            incluirIngredientes(produto, alteracoes.novos());
+        }
     }
 
+    private void incluirIngredientes(Produto produto, List<ProdutoIngrediente> novos) {
+        if (!novos.isEmpty()) {
+            produto.getIngredientes().addAll(produtoIngredienteRepository.saveAll(novos));
+        }
+    }
+
+    private <V> Alteracoes<V> reconciliarVinculos(List<V> atuais, List<V> solicitados,
+                                                 Function<V, Integer> obterId, BiConsumer<V, V> atualizar) {
+        Map<Integer, V> atuaisPorId = new HashMap<>();
+        atuais.forEach(vinculo -> atuaisPorId.putIfAbsent(obterId.apply(vinculo), vinculo));
+
+        Set<V> mantidos = Collections.newSetFromMap(new IdentityHashMap<>());
+        List<V> novos = new ArrayList<>();
+        for (V solicitado : solicitados) {
+            V atual = atuaisPorId.get(obterId.apply(solicitado));
+            if (atual == null) {
+                novos.add(solicitado);
+            } else {
+                atualizar.accept(atual, solicitado);
+                mantidos.add(atual);
+            }
+        }
+
+        List<V> removidos = new ArrayList<>();
+        atuais.removeIf(atual -> {
+            if (mantidos.contains(atual)) {
+                return false;
+            }
+            removidos.add(atual);
+            return true;
+        });
+        return new Alteracoes<>(removidos, novos);
+    }
+
+    private record Alteracoes<V>(List<V> removidos, List<V> novos) {}
+
+    private RuntimeException traduzirConflitoCodigo(DataIntegrityViolationException falha) {
+        for (Throwable causa = falha.getCause(); causa != null; causa = causa.getCause()) {
+            if (causa instanceof SQLException sql) {
+                for (SQLException erro = sql; erro != null; erro = erro.getNextException()) {
+                    if (erro.getErrorCode() == MYSQL_CHAVE_DUPLICADA
+                            && erro.getMessage() != null && CHAVE_CODIGO.matcher(erro.getMessage()).find()) {
+                        BusinessException conflito = new BusinessException(ErrorEnum.PRODUTO_JA_CADASTRADO);
+                        conflito.initCause(falha);
+                        return conflito;
+                    }
+                }
+            }
+        }
+        return falha;
+    }
 }

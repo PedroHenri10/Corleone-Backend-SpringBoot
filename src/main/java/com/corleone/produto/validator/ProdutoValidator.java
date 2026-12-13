@@ -3,6 +3,10 @@ package com.corleone.produto.validator;
 import com.corleone.categoria.entity.Categoria;
 import com.corleone.fornecedor.entity.Fornecedor;
 import com.corleone.ingrediente.entity.Ingrediente;
+import com.corleone.produto.dto.ProdutoIngredienteRequest;
+import com.corleone.produto.dto.ProdutoRequest;
+import com.corleone.produto.dto.ProdutoSaborRequest;
+import com.corleone.produto.dto.ProdutoTamanhoRequest;
 import com.corleone.produto.entity.Produto;
 import com.corleone.produto.repository.ProdutoRepository;
 import com.corleone.sabor.entity.Sabor;
@@ -11,6 +15,11 @@ import com.corleone.exception.BusinessException;
 import com.corleone.exceptionhandler.ErrorEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Function;
 
 @Component
 @RequiredArgsConstructor
@@ -38,6 +47,27 @@ public class ProdutoValidator {
             throw new BusinessException(ErrorEnum.PRODUTO_JA_CADASTRADO);
         }
 
+    }
+
+    public void validarVinculos(ProdutoRequest request) {
+        validarIdsUnicos(request.getSabores(), ProdutoSaborRequest::getSaborId);
+        validarIdsUnicos(request.getTamanhos(), ProdutoTamanhoRequest::getTamanhoId);
+        if (request.getIngredientes() != null) {
+            validarIdsUnicos(request.getIngredientes(), ProdutoIngredienteRequest::getIngredienteId);
+        }
+    }
+
+    private <T> void validarIdsUnicos(List<T> itens, Function<T, Integer> obterId) {
+        if (itens == null) {
+            throw new BusinessException(ErrorEnum.REQUEST_INVALIDO);
+        }
+        Set<Integer> ids = new HashSet<>();
+        for (T item : itens) {
+            Integer id = item == null ? null : obterId.apply(item);
+            if (id == null || id <= 0 || !ids.add(id)) {
+                throw new BusinessException(ErrorEnum.REQUEST_INVALIDO);
+            }
+        }
     }
 
     public void validarFornecedorAtivo(Fornecedor fornecedor) {

@@ -17,10 +17,12 @@ import java.util.List;
 public class ProdutoRequest {
 
     @NotNull
+    @Positive
     @Schema(description = "Fornecedor", example = "1")
     private Integer fornecedorId;
 
     @NotNull
+    @Positive
     @Schema(description = "Categoria", example = "2")
     private Integer categoriaId;
 
@@ -40,26 +42,28 @@ public class ProdutoRequest {
 
     @NotNull
     @DecimalMin("0.00")
+    @Digits(integer = 8, fraction = 2)
     @Schema(example = "25.00")
     private BigDecimal precoCusto;
 
     @NotNull
     @DecimalMin("0.00")
+    @Digits(integer = 8, fraction = 2)
     @Schema(example = "59.90")
     private BigDecimal precoVenda;
 
     @DecimalMin("0.00")
+    @Digits(integer = 7, fraction = 3)
     @Schema(example = "5.000")
     private BigDecimal estoqueMinimo;
 
-    @Valid
     @NotEmpty
-    private List<ProdutoSaborRequest> sabores;
+    private List<@NotNull @Valid ProdutoSaborRequest> sabores;
 
-    @Valid
     @NotEmpty
-    private List<ProdutoTamanhoRequest> tamanhos;
+    private List<@NotNull @Valid ProdutoTamanhoRequest> tamanhos;
 
-    @Valid
-    private List<ProdutoIngredienteRequest> ingredientes;
+    @Schema(description = "Opcional. No cadastro, ausente ou nulo equivale a uma lista vazia. "
+            + "Na atualização, ausente ou nulo mantém os vínculos; uma lista vazia os remove.")
+    private List<@NotNull @Valid ProdutoIngredienteRequest> ingredientes;
 }
