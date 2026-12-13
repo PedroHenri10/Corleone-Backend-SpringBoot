@@ -22,12 +22,12 @@ public class ProdutoFilter {
     @Parameter(description = "ID do fornecedor", example = "2")
     private Integer fornecedorId;
 
-    @Parameter(description = "Preço mínimo", example = "30.00")
+    @Parameter(description = "Preço de venda mínimo (inclusive)", example = "30.00")
     private BigDecimal precoMinimo;
 
-    @Parameter(description = "Preço máximo", example = "120.00")
+    @Parameter(description = "Preço de venda máximo (inclusive)", example = "120.00")
     private BigDecimal precoMaximo;
 
-    @Parameter(description = "Produto ativo", example = "true")
+    @Parameter(description = "Omitido ou true: apenas ativos. false: apenas inativos.", example = "true")
     private Boolean ativo;
 }
