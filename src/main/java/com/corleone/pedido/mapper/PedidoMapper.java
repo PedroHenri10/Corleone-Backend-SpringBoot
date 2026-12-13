@@ -24,6 +24,7 @@ public interface PedidoMapper {
     @Mapping(target = "cupom", source = "cupom")
     @Mapping(target = "pagamento", source = "pagamento")
     @Mapping(target = "tipo", source = "request.tipo")
+    @Mapping(target = "observacao", source = "request.observacao")
     @Mapping(target = "subtotal", ignore = true)
     @Mapping(target = "desconto", ignore = true)
     @Mapping(target = "taxaEntrega", ignore = true)
@@ -37,8 +38,8 @@ public interface PedidoMapper {
 
     @Mapping(target = "clienteId", source = "cliente.id")
     @Mapping(target = "cliente", source = "cliente.nome")
-    @Mapping(target = "funcionarioId", source = "funcionario.id")
-    @Mapping(target = "funcionario", source = "funcionario.nome")
+    @Mapping(target = "funcionarioId", source = "funcionario.funId")
+    @Mapping(target = "funcionario", source = "funcionario.funNome")
     @Mapping(target = "mesaId", source = "mesa.id")
     @Mapping(target = "mesa", source = "mesa.numero")
     @Mapping(target = "cupomId", source = "cupom.id")
@@ -49,7 +50,7 @@ public interface PedidoMapper {
     PedidoResponse toResponse(Pedido pedido);
 
     @Mapping(target = "cliente", source = "cliente.nome")
-    @Mapping(target = "funcionario", source = "funcionario.nome")
+    @Mapping(target = "funcionario", source = "funcionario.funNome")
     PedidoResumoResponse toResumoResponse(Pedido pedido);
 
     @Mapping(target = "id", ignore = true)
@@ -59,6 +60,7 @@ public interface PedidoMapper {
     @Mapping(target = "cupom", source = "cupom")
     @Mapping(target = "pagamento", source = "pagamento")
     @Mapping(target = "tipo", source = "request.tipo")
+    @Mapping(target = "observacao", source = "request.observacao")
     @Mapping(target = "subtotal", ignore = true)
     @Mapping(target = "desconto", ignore = true)
     @Mapping(target = "taxaEntrega", ignore = true)
@@ -73,6 +75,8 @@ public interface PedidoMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "pedido", ignore = true)
     @Mapping(target = "produto", source = "produto")
+    @Mapping(target = "quantidade", source = "request.quantidade")
+    @Mapping(target = "observacao", source = "request.observacao")
     @Mapping(target = "precoUnitario", ignore = true)
     @Mapping(target = "desconto", ignore = true)
     @Mapping(target = "subtotal", ignore = true)
@@ -89,6 +93,8 @@ public interface PedidoMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "pedido", ignore = true)
     @Mapping(target = "produto", source = "produto")
+    @Mapping(target = "quantidade", source = "request.quantidade")
+    @Mapping(target = "observacao", source = "request.observacao")
     @Mapping(target = "precoUnitario", ignore = true)
     @Mapping(target = "desconto", ignore = true)
     @Mapping(target = "subtotal", ignore = true)

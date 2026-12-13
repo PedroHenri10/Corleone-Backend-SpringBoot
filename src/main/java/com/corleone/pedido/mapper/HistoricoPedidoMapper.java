@@ -15,13 +15,14 @@ public interface HistoricoPedidoMapper {
     @Mapping(target = "funcionario", source = "funcionario")
     @Mapping(target = "statusAnterior", source = "statusAnterior")
     @Mapping(target = "statusNovo", source = "statusNovo")
+    @Mapping(target = "observacao", source = "request.observacao")
     @Mapping(target = "data", ignore = true)
     HistoricoPedido toEntity(HistoricoPedidoRequest request, Pedido pedido, Funcionario funcionario, String statusAnterior,
             String statusNovo);
 
     @Mapping(target = "pedidoId", source = "pedido.id")
-    @Mapping(target = "funcionarioId", source = "funcionario.id")
-    @Mapping(target = "funcionario", source = "funcionario.nome")
+    @Mapping(target = "funcionarioId", source = "funcionario.funId")
+    @Mapping(target = "funcionario", source = "funcionario.funNome")
     HistoricoPedidoResponse toResponse(HistoricoPedido historico);
 
 }
