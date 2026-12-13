@@ -18,6 +18,8 @@ import org.springframework.http.ResponseEntity;
 import java.util.List;
 
 @Tag(name = "Itens do Pedido", description = "Gerenciamento dos itens de cada pedido.")
+@ApiResponse(responseCode = "401", description = "Autenticação necessária.", content = @Content)
+@ApiResponse(responseCode = "403", description = "Sem permissão.", content = @Content)
 public interface ItemPedidoApi {
 
     @Operation(summary = "Adicionar item ao pedido", description = "Adiciona um produto a um pedido existente.", responses = {
@@ -42,12 +44,7 @@ public interface ItemPedidoApi {
             responses = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = "Itens retornados com sucesso.",
-                            content = @Content(
-                                    array = @ArraySchema(
-                                            schema = @Schema(implementation = ItemPedidoResumoResponse.class)
-                                    )
-                            )
+                            description = "Página de itens retornada com sucesso."
                     )
             }
     )
@@ -65,7 +62,7 @@ public interface ItemPedidoApi {
                             description = "Itens retornados com sucesso.",
                             content = @Content(
                                     array = @ArraySchema(
-                                            schema = @Schema(implementation = ItemPedidoResponse.class)
+                                            schema = @Schema(implementation = ItemPedidoResumoResponse.class)
                                     )
                             )
                     ),
@@ -79,7 +76,7 @@ public interface ItemPedidoApi {
 
     @Operation(
             summary = "Atualizar item",
-            description = "Atualiza o produto, a quantidade ou a observação de um item do pedido.",
+            description = "Atualiza o produto, a quantidade ou a observação de um item. Se o produto não mudar, o preço unitário gravado é preservado.",
             responses = {
                     @ApiResponse(
                             responseCode = "200",
@@ -88,6 +85,7 @@ public interface ItemPedidoApi {
                                     schema = @Schema(implementation = ItemPedidoResponse.class)
                             )
                     ),
+                    @ApiResponse(responseCode = "400", description = "Dados inválidos."),
                     @ApiResponse(responseCode = "404", description = "Item ou produto não encontrado."),
                     @ApiResponse(responseCode = "422", description = "Pedido não pode ser editado ou quantidade inválida.")
             }
@@ -100,7 +98,7 @@ public interface ItemPedidoApi {
             responses = {
                     @ApiResponse(responseCode = "204", description = "Item removido com sucesso."),
                     @ApiResponse(responseCode = "404", description = "Item não encontrado."),
-                    @ApiResponse(responseCode = "422", description = "Pedido não pode ser editado.")
+                    @ApiResponse(responseCode = "422", description = "Pedido não pode ser editado, o item possui borda ou o novo total é inválido.")
             }
     )
     ResponseEntity<Void> remover(@Parameter(description = "ID do item do pedido.", example = "1") Integer id);

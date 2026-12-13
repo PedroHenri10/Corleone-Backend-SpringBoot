@@ -16,6 +16,8 @@ import org.springframework.http.ResponseEntity;
 import java.util.List;
 
 @Tag(name = "Histórico de Pedidos", description = "Consulta do histórico de alterações dos pedidos.")
+@ApiResponse(responseCode = "401", description = "Autenticação necessária.", content = @Content)
+@ApiResponse(responseCode = "403", description = "Sem permissão.", content = @Content)
 public interface HistoricoPedidoApi {
 
     @Operation(
@@ -40,14 +42,7 @@ public interface HistoricoPedidoApi {
             responses = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = "Histórico retornado com sucesso.",
-                            content = @Content(
-                                    array = @ArraySchema(
-                                            schema = @Schema(
-                                                    implementation = HistoricoPedidoResponse.class
-                                            )
-                                    )
-                            )
+                            description = "Página de histórico retornada com sucesso."
                     )
             }
     )

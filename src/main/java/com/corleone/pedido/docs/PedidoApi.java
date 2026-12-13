@@ -7,7 +7,6 @@ import com.corleone.pedido.dto.PedidoResumoResponse;
 import com.corleone.shared.enums.StatusPedido;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -17,11 +16,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 
 @Tag(name = "Pedidos", description = "Gerenciamento de pedidos da pizzaria.")
+@ApiResponse(responseCode = "401", description = "Autenticação necessária.", content = @Content)
+@ApiResponse(responseCode = "403", description = "Sem permissão.", content = @Content)
 public interface PedidoApi {
 
     @Operation(
             summary = "Cadastrar pedido",
-            description = "Realiza o cadastro de um novo pedido.",
+            description = "Realiza o cadastro de um novo pedido e, quando enviados, de seus itens na mesma transação.",
             responses = {
                     @ApiResponse(
                             responseCode = "201",
@@ -61,12 +62,7 @@ public interface PedidoApi {
             responses = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = "Pedidos retornados com sucesso.",
-                            content = @Content(
-                                    array = @ArraySchema(
-                                            schema = @Schema(implementation = PedidoResumoResponse.class)
-                                    )
-                            )
+                            description = "Página de pedidos retornada com sucesso."
                     )
             }
     )
@@ -74,7 +70,7 @@ public interface PedidoApi {
 
     @Operation(
             summary = "Atualizar pedido",
-            description = "Atualiza os dados de um pedido que ainda pode ser editado.",
+            description = "Atualiza o cabeçalho de um pedido editável. A lista de itens não substitui os itens existentes; use as rotas de itens.",
             responses = {
                     @ApiResponse(
                             responseCode = "200",
@@ -91,7 +87,7 @@ public interface PedidoApi {
 
     @Operation(
             summary = "Alterar status do pedido",
-            description = "Altera o status de um pedido conforme as regras de negócio.",
+            description = "Usa a mesma validação e permissão das operações de cancelamento e finalização para estados terminais. As demais transições exigem permissão de edição.",
             responses = {
                     @ApiResponse(
                             responseCode = "200",
