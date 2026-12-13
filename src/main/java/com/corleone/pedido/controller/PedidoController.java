@@ -59,7 +59,10 @@ public class PedidoController implements PedidoApi {
 
     @Override
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAuthority('PEDIDO_EDITAR')")
+    @PreAuthorize("""
+            #p1?.name() == 'CANCELADO' ? hasAuthority('PEDIDO_CANCELAR') :
+            (#p1?.name() == 'FINALIZADO' ? hasAuthority('PEDIDO_FINALIZAR') : hasAuthority('PEDIDO_EDITAR'))
+            """)
     public ResponseEntity<PedidoResponse> alterarStatus(@PathVariable Integer id,
                                                          @RequestParam StatusPedido status) {
 
