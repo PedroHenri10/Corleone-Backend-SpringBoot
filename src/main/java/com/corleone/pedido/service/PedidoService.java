@@ -1,9 +1,6 @@
 package com.corleone.pedido.service;
 
-import com.corleone.exception.BusinessException;
-import com.corleone.exceptionhandler.ErrorEnum;
 import com.corleone.pedido.dto.HistoricoPedidoRequest;
-import com.corleone.pedido.dto.ItemPedidoRequest;
 import com.corleone.pedido.dto.PedidoFilter;
 import com.corleone.pedido.dto.PedidoRequest;
 import com.corleone.pedido.dto.PedidoResponse;
@@ -11,7 +8,6 @@ import com.corleone.pedido.dto.PedidoResumoResponse;
 import com.corleone.pedido.entity.Pedido;
 import com.corleone.pedido.mapper.PedidoMapper;
 import com.corleone.pedido.repository.PedidoRepository;
-import com.corleone.pedido.service.HistoricoPedidoService;
 import com.corleone.pedido.specification.PedidoSpecification;
 import com.corleone.pedido.validator.PedidoValidator;
 import com.corleone.shared.enums.StatusPedido;
@@ -26,7 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -63,28 +58,24 @@ public class PedidoService {
         );
 
         LocalDateTime agora = LocalDateTime.now(DateUtils.BR_ZONE);
+        BigDecimal zero = BigDecimal.ZERO.setScale(2);
 
         pedido.setStatus(StatusPedido.ABERTO);
         pedido.setDataCriacao(agora);
         pedido.setDataAtualizacao(agora);
-        pedido.setSubtotal(BigDecimal.ZERO);
-        pedido.setDesconto(BigDecimal.ZERO);
-        pedido.setTaxaEntrega(BigDecimal.ZERO);
-        pedido.setTotal(BigDecimal.ZERO);
+        pedido.setSubtotal(zero);
+        pedido.setDesconto(zero);
+        pedido.setTaxaEntrega(zero);
+        pedido.setTotal(zero);
 
         pedido = repository.save(pedido);
-
-        if (request.getItens() != null) {
-            for (ItemPedidoRequest item : request.getItens()) {
-                itemPedidoService.criar(pedido.getId(), item);
-            }
-        }
+        pedido.setItens(itemPedidoService.criarItens(pedido, request.getItens()));
 
         return mapper.toResponse(pedido);
     }
 
     public PedidoResponse atualizar(Integer id, PedidoRequest request) {
-        Pedido pedido = validator.validarPedido(id);
+        Pedido pedido = validator.validarPedidoParaAtualizacao(id);
         validator.validarPedidoEditavel(pedido);
 
         var funcionario = validator.validarFuncionarioAtivo(request.getFuncionarioId());
@@ -132,61 +123,39 @@ public class PedidoService {
     }
 
     public PedidoResponse cancelar(Integer id) {
-        Pedido pedido = validator.validarPedido(id);
-        validator.validarPedidoCancelavel(pedido);
-        validator.validarTransicaoStatus(pedido.getStatus(), StatusPedido.CANCELADO);
-
-        alterarStatusInterno(pedido, StatusPedido.CANCELADO, null);
-
-        return mapper.toResponse(repository.save(pedido));
+        return alterarStatus(id, StatusPedido.CANCELADO);
     }
 
     public PedidoResponse finalizar(Integer id) {
-        Pedido pedido = validator.validarPedido(id);
-        validator.validarPedidoFinalizavel(pedido);
-        validator.validarTransicaoStatus(pedido.getStatus(), StatusPedido.FINALIZADO);
-
-        alterarStatusInterno(pedido, StatusPedido.FINALIZADO, null);
-
-        return mapper.toResponse(repository.save(pedido));
+        return alterarStatus(id, StatusPedido.FINALIZADO);
     }
 
     public PedidoResponse alterarStatus(Integer id, StatusPedido status) {
-        Pedido pedido = validator.validarPedido(id);
-        validator.validarPedidoEditavel(pedido);
-
-        if (status == null) {
-            throw new BusinessException(ErrorEnum.STATUS_PEDIDO_INVALIDO);
+        Pedido pedido = validator.validarPedidoParaAtualizacao(id);
+        if (status == StatusPedido.CANCELADO) {
+            validator.validarPedidoCancelavel(pedido);
+        } else if (status == StatusPedido.FINALIZADO) {
+            validator.validarPedidoFinalizavel(pedido);
+        } else {
+            validator.validarPedidoEditavel(pedido);
         }
 
         validator.validarTransicaoStatus(pedido.getStatus(), status);
-        alterarStatusInterno(pedido, status, null);
+        alterarStatusInterno(pedido, status);
 
         return mapper.toResponse(repository.save(pedido));
     }
 
-    private void alterarStatusInterno(
-            Pedido pedido,
-            StatusPedido novoStatus,
-            HistoricoPedidoRequest request
-    ) {
+    private void alterarStatusInterno(Pedido pedido, StatusPedido novoStatus) {
         StatusPedido statusAnterior = pedido.getStatus();
-
-        if (statusAnterior == novoStatus) {
-            return;
-        }
 
         pedido.setStatus(novoStatus);
         pedido.setDataAtualizacao(LocalDateTime.now(DateUtils.BR_ZONE));
 
-        HistoricoPedidoRequest historicoRequest = request != null
-                ? request
-                : HistoricoPedidoRequest.builder().build();
-
         historicoPedidoService.registrar(
                 pedido.getId(),
-                historicoRequest,
-                statusAnterior != null ? statusAnterior.name() : null,
+                HistoricoPedidoRequest.builder().build(),
+                statusAnterior.name(),
                 novoStatus.name()
         );
     }

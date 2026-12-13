@@ -8,7 +8,6 @@ import com.corleone.pedido.entity.ItemPedido;
 import com.corleone.pedido.entity.Pedido;
 import com.corleone.pedido.mapper.PedidoMapper;
 import com.corleone.pedido.repository.ItemPedidoRepository;
-import com.corleone.pedido.repository.PedidoRepository;
 import com.corleone.pedido.specification.ItemPedidoSpecification;
 import com.corleone.pedido.validator.ItemPedidoValidator;
 import com.corleone.pedido.validator.PedidoValidator;
@@ -17,67 +16,90 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class ItemPedidoService {
 
+    private static final BigDecimal DESCONTO_ZERO = BigDecimal.ZERO.setScale(2);
+
     private final ItemPedidoRepository repository;
-    private final PedidoRepository pedidoRepository;
     private final PedidoMapper mapper;
     private final ItemPedidoValidator validator;
     private final PedidoValidator pedidoValidator;
 
     public ItemPedidoResponse criar(Integer pedidoId, ItemPedidoRequest request) {
-        Pedido pedido = pedidoValidator.validarPedido(pedidoId);
+        Pedido pedido = pedidoValidator.validarPedidoParaAtualizacao(pedidoId);
         pedidoValidator.validarPedidoEditavel(pedido);
 
-        validator.validarQuantidade(request.getQuantidade());
+        ItemPedido item = salvarItem(pedido, request);
+        atualizarTotais(pedido);
+        return mapper.toItemResponse(item);
+    }
+
+    // O pedido recém-inserido ainda pertence exclusivamente à transação de criação.
+    List<ItemPedido> criarItens(Pedido pedido, List<ItemPedidoRequest> requests) {
+        List<ItemPedido> itens = new ArrayList<>();
+        if (requests == null || requests.isEmpty()) {
+            return itens;
+        }
+
+        BigDecimal subtotal = BigDecimal.ZERO;
+        for (ItemPedidoRequest request : requests) {
+            ItemPedido item = salvarItem(pedido, request);
+            itens.add(item);
+            subtotal = subtotal.add(item.getSubtotal());
+        }
+        atualizarTotais(pedido, subtotal);
+        return itens;
+    }
+
+    private ItemPedido salvarItem(Pedido pedido, ItemPedidoRequest request) {
+        BigDecimal quantidade = validator.validarQuantidade(request.getQuantidade());
         var produto = validator.validarProdutoAtivo(request.getProdutoId());
 
         ItemPedido item = mapper.toItemEntity(request, produto);
         item.setPedido(pedido);
+        item.setQuantidade(quantidade);
+        item.setPrecoUnitario(produto.getPrecoVenda());
+        item.setDesconto(DESCONTO_ZERO);
+        item.setSubtotal(calcularSubtotal(item));
+        return repository.save(item);
+    }
 
-        BigDecimal precoUnitario = produto.getPrecoVenda();
-        item.setPrecoUnitario(precoUnitario);
-        item.setDesconto(BigDecimal.ZERO);
-        item.setSubtotal(precoUnitario.multiply(request.getQuantidade()));
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public ItemPedidoResponse atualizar(Integer id, ItemPedidoRequest request) {
+        Pedido pedido = pedidoValidator.validarPedidoParaAtualizacao(validator.buscarPedidoIdDoItem(id));
+        ItemPedido item = validator.validarItemPedido(id);
+        validator.validarItemPertenceAoPedido(item, pedido.getId());
+        pedidoValidator.validarPedidoEditavel(pedido);
 
-        item = repository.save(item);
+        BigDecimal quantidade = validator.validarQuantidade(request.getQuantidade());
+        var produto = validator.validarProdutoAtivo(request.getProdutoId());
+        boolean trocouProduto = !produto.getId().equals(item.getProduto().getId());
+
+        mapper.updateItemEntity(item, request, produto);
+        item.setQuantidade(quantidade);
+        if (trocouProduto) {
+            item.setPrecoUnitario(produto.getPrecoVenda());
+            item.setDesconto(DESCONTO_ZERO);
+        }
+        item.setSubtotal(calcularSubtotal(item));
 
         atualizarTotais(pedido);
-
         return mapper.toItemResponse(item);
     }
 
-    public ItemPedidoResponse atualizar(Integer id, ItemPedidoRequest request) {
-        ItemPedido item = validator.validarItemPedido(id);
-        validator.validarQuantidade(request.getQuantidade());
-
-        Pedido pedido = item.getPedido();
-        pedidoValidator.validarPedidoEditavel(pedido);
-
-        var produto = validator.validarProdutoAtivo(request.getProdutoId());
-
-        mapper.updateItemEntity(item, request, produto);
-
-        BigDecimal precoUnitario = produto.getPrecoVenda();
-        item.setPrecoUnitario(precoUnitario);
-        item.setDesconto(BigDecimal.ZERO);
-        item.setSubtotal(precoUnitario.multiply(request.getQuantidade()));
-
-        item = repository.save(item);
-
-        atualizarTotais(pedido);
-
-        return mapper.toItemResponse(item);
+    private BigDecimal calcularSubtotal(ItemPedido item) {
+        return validator.arredondarEValidarValor(item.getPrecoUnitario().multiply(item.getQuantidade()));
     }
 
     @Transactional(readOnly = true)
@@ -109,40 +131,33 @@ public class ItemPedidoService {
                 .map(mapper::toItemResumoResponse);
     }
 
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void remover(Integer id) {
+        Pedido pedido = pedidoValidator.validarPedidoParaAtualizacao(validator.buscarPedidoIdDoItem(id));
         ItemPedido item = validator.validarItemPedido(id);
-
-        Pedido pedido = item.getPedido();
+        validator.validarItemPertenceAoPedido(item, pedido.getId());
         pedidoValidator.validarPedidoEditavel(pedido);
+        validator.validarItemSemBordas(id);
 
         repository.delete(item);
-        repository.flush();
-
         atualizarTotais(pedido);
     }
 
     private void atualizarTotais(Pedido pedido) {
-        List<ItemPedido> itens = repository.findByPedidoId(pedido.getId());
+        repository.flush();
+        atualizarTotais(pedido, zeroSeNulo(repository.somarSubtotais(pedido.getId())));
+    }
 
-        BigDecimal subtotal = itens.stream()
-                .map(ItemPedido::getSubtotal)
-                .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        BigDecimal desconto = pedido.getDesconto() != null
-                ? pedido.getDesconto()
-                : BigDecimal.ZERO;
-
-        BigDecimal taxaEntrega = pedido.getTaxaEntrega() != null
-                ? pedido.getTaxaEntrega()
-                : BigDecimal.ZERO;
-
-        BigDecimal total = subtotal.subtract(desconto).add(taxaEntrega);
-
-        pedido.setSubtotal(subtotal);
+    private void atualizarTotais(Pedido pedido, BigDecimal subtotal) {
+        BigDecimal subtotalValidado = validator.arredondarEValidarValor(subtotal);
+        BigDecimal total = validator.arredondarEValidarValor(
+                subtotalValidado.subtract(zeroSeNulo(pedido.getDesconto())).add(zeroSeNulo(pedido.getTaxaEntrega())));
+        pedido.setSubtotal(subtotalValidado);
         pedido.setTotal(total);
         pedido.setDataAtualizacao(LocalDateTime.now(DateUtils.BR_ZONE));
+    }
 
-        pedidoRepository.save(pedido);
+    private static BigDecimal zeroSeNulo(BigDecimal valor) {
+        return valor != null ? valor : BigDecimal.ZERO;
     }
 }

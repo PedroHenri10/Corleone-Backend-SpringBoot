@@ -8,4 +8,6 @@ import java.util.List;
 public interface PedidoBordaRepository extends JpaRepository<PedidoBorda, Integer> {
 
     List<PedidoBorda> findByItemPedidoId(Integer itemPedidoId);
+
+    boolean existsByItemPedidoId(Integer itemPedidoId);
 }

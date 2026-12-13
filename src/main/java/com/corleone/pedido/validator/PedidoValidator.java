@@ -36,6 +36,12 @@ public class PedidoValidator {
                         new ResourceNotFoundException(ErrorEnum.PEDIDO_NAO_ENCONTRADO));
     }
 
+    public Pedido validarPedidoParaAtualizacao(Integer id) {
+        return repository.buscarParaAtualizacao(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(ErrorEnum.PEDIDO_NAO_ENCONTRADO));
+    }
+
     public Cliente validarCliente(Integer id) {
         return clienteRepository.findById(id)
                 .orElseThrow(() ->
