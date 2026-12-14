@@ -28,6 +28,7 @@ public class FornecedorValidator {
     }
 
     public void validarCnpjCadastro(String cnpj) {
+        validarFormatoCnpj(cnpj);
 
         if (fornecedorRepository.existsByForCnpj(cnpj)) {
             throw new BusinessException(ErrorEnum.CNPJ_JA_CADASTRADO);
@@ -42,12 +43,19 @@ public class FornecedorValidator {
     }
 
     public void validarCnpjAtualizacao(Integer id, String cnpj) {
+        validarFormatoCnpj(cnpj);
 
         fornecedorRepository.findByForCnpj(cnpj)
                 .filter(f -> !f.getId().equals(id))
                 .ifPresent(f -> {
                     throw new BusinessException(ErrorEnum.CNPJ_JA_CADASTRADO);
                 });
+    }
+
+    private void validarFormatoCnpj(String cnpj) {
+        if (cnpj == null || cnpj.length() != 14) {
+            throw new BusinessException(ErrorEnum.REQUEST_INVALIDO);
+        }
     }
 
     public void validarEmailAtualizacao(Integer id, String email) {
