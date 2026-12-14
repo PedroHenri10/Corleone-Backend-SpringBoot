@@ -17,4 +17,6 @@ public interface FuncionarioRepository extends JpaRepository<Funcionario, Intege
 
     boolean existsByFunEmail(String email);
 
+    boolean existsByEndereco_Id(Integer enderecoId);
+
 }

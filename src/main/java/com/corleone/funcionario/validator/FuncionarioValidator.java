@@ -35,6 +35,9 @@ public class FuncionarioValidator {
     }
 
     public void validarEmailCadastro(String email) {
+        if (email == null || email.isBlank()) {
+            return;
+        }
 
         if (funcionarioRepository.existsByFunEmail(email)) {
             throw new BusinessException(ErrorEnum.EMAIL_JA_CADASTRADO);
@@ -57,6 +60,9 @@ public class FuncionarioValidator {
     }
 
     public void validarEmailAtualizacao(Integer funcionarioId, String email) {
+        if (email == null || email.isBlank()) {
+            return;
+        }
 
         funcionarioRepository.findByFunEmail(email)
                 .ifPresent(funcionario -> {

@@ -45,15 +45,15 @@ public interface FuncionarioMapper {
     @Mapping(target = "ativo", source = "funAtivo")
     @Mapping(target = "dataCriacao", source = "funDtCriacao")
     @Mapping(target = "dataAtualizacao", source = "funDtAtualizacao")
-    @Mapping(target = "cargoId", source = "cargo.carId")
-    @Mapping(target = "cargoNome", source = "cargo.carNome")
+    @Mapping(target = "cargoId", source = "cargo.id")
+    @Mapping(target = "cargoNome", source = "cargo.nome")
     @Mapping(target = "enderecoId", source = "endereco.id")
     FuncionarioResponse toResponse(Funcionario funcionario);
 
     @Mapping(target = "id", source = "funId")
     @Mapping(target = "nome", source = "funNome")
     @Mapping(target = "cpf", source = "funCpf")
-    @Mapping(target = "cargo", source = "cargo.carNome")
+    @Mapping(target = "cargo", source = "cargo.nome")
     @Mapping(target = "ativo", source = "funAtivo")
     FuncionarioResumoResponse toResumoResponse(Funcionario funcionario);
 
