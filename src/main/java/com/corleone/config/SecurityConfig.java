@@ -3,7 +3,7 @@ package com.corleone.config;
 import com.corleone.security.JwtFilter;
 import com.corleone.exceptionhandler.ErrorEnum;
 import com.corleone.exceptionhandler.ErrorResponse;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
