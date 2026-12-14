@@ -39,6 +39,7 @@ public class AvaliacaoService {
         Pedido pedido = validator.validarPedido(request.getPedidoId());
 
         Cliente cliente = validator.validarCliente(request.getClienteId());
+        validator.validarClienteDoPedido(pedido, cliente);
 
         Avaliacao avaliacao = mapper.toEntity(request, pedido, cliente);
 
@@ -58,10 +59,10 @@ public class AvaliacaoService {
         Pedido pedido = validator.validarPedido(request.getPedidoId());
 
         Cliente cliente = validator.validarCliente(request.getClienteId());
+        validator.validarClienteDoPedido(pedido, cliente);
+        validator.validarPedidoJaAvaliadoAtualizacao(id, request.getPedidoId());
 
         mapper.updateEntity(avaliacao, request, pedido, cliente);
-
-        validator.validarPedidoJaAvaliadoAtualizacao(id, request.getPedidoId());
 
         avaliacao = repository.save(avaliacao);
 

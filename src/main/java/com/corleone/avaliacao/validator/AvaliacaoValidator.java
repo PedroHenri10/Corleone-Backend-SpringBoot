@@ -32,6 +32,12 @@ public class AvaliacaoValidator {
         return clienteRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException(ErrorEnum.CLIENTE_NAO_ENCONTRADO));
     }
 
+    public void validarClienteDoPedido(Pedido pedido, Cliente cliente) {
+        if (pedido.getCliente() != null && !pedido.getCliente().getId().equals(cliente.getId())) {
+            throw new BusinessException(ErrorEnum.REQUEST_INVALIDO);
+        }
+    }
+
     public void validarNota(Integer nota) {
 
         if (nota == null || nota < 1 || nota > 5) {

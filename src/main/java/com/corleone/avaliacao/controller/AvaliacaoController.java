@@ -49,7 +49,7 @@ public class AvaliacaoController implements AvaliacaoApi {
     @Override
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('AVALIACAO_MODERAR')")
-    public ResponseEntity<AvaliacaoResponse> atualizar(@Valid @PathVariable Integer id, @RequestBody AvaliacaoRequest request) {
+    public ResponseEntity<AvaliacaoResponse> atualizar(@PathVariable Integer id, @Valid @RequestBody AvaliacaoRequest request) {
         return ResponseEntity.ok(service.atualizar(id, request));
     }
 

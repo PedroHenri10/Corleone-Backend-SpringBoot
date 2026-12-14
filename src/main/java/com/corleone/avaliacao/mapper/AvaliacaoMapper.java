@@ -22,10 +22,10 @@ public interface AvaliacaoMapper {
 
     @Mapping(target = "pedidoId", source = "pedido.id")
     @Mapping(target = "clienteId", source = "cliente.id")
-    @Mapping(target = "cliente", source = "cliente.cliNome")
+    @Mapping(target = "cliente", source = "cliente.nome")
     AvaliacaoResponse toResponse(Avaliacao avaliacao);
 
-    @Mapping(target = "cliente", source = "cliente.cliNome")
+    @Mapping(target = "cliente", source = "cliente.nome")
     AvaliacaoResumoResponse toResumoResponse(Avaliacao avaliacao);
 
     @Mapping(target = "id", ignore = true)
