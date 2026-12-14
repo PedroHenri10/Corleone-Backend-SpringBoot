@@ -51,7 +51,7 @@ class UsuarioServiceTest {
         usuario = Usuario.builder().id(10).login("ana").roles(new ArrayList<>()).build();
         role = Role.builder().id(2).nome("ROLE_CAIXA").ativo(true).build();
         when(validator.validarFuncionarioAtivo(1)).thenReturn(Funcionario.builder().funId(1).funAtivo(true).build());
-        when(validator.validarRoles(List.of(2))).thenReturn(List.of(role));
+        lenient().when(validator.validarRoles(List.of(2))).thenReturn(List.of(role));
         lenient().when(passwordEncoder.encode("segredo")).thenReturn("hash");
         when(mapper.toResponse(any(Usuario.class))).thenAnswer(invocacao -> {
             Usuario persistido = invocacao.getArgument(0);
@@ -94,5 +94,20 @@ class UsuarioServiceTest {
         verify(passwordEncoder, never()).encode(any());
         verify(usuarioRoleRepository).deleteByUsuario(usuario);
         verify(usuarioRoleRepository).flush();
+    }
+
+    @Test
+    void atualizacaoOmitePapeisPreservaVinculos() {
+        usuario.setSenha("hash-antigo");
+        usuario.setRoles(new ArrayList<>(List.of(UsuarioRole.builder().role(Role.builder().nome("ANTIGO").build()).build())));
+        request.setSenha(null);
+        request.setRoles(null);
+        when(validator.validarUsuario(10)).thenReturn(usuario);
+
+        UsuarioResponse resposta = service.atualizar(10, request);
+
+        assertEquals(List.of("ANTIGO"), resposta.getRoles());
+        verifyNoInteractions(usuarioRoleRepository);
+        verify(validator, never()).validarRoles(any());
     }
 }

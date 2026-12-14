@@ -78,7 +78,7 @@ public class UsuarioService {
         validator.validarLoginAtualizacao(id, login);
 
         Funcionario funcionario = validator.validarFuncionarioAtivo(request.getFuncionarioId());
-        List<Role> roles = validator.validarRoles(request.getRoles());
+        List<Role> roles = request.getRoles() == null ? null : validator.validarRoles(request.getRoles());
 
         mapper.updateEntity(usuario, request, funcionario);
         usuario.setLogin(login);
@@ -89,10 +89,12 @@ public class UsuarioService {
         usuario.setDataAtualizacao(agora);
 
         try {
-            usuarioRoleRepository.deleteByUsuario(usuario);
-            usuarioRoleRepository.flush();
+            if (roles != null) {
+                usuarioRoleRepository.deleteByUsuario(usuario);
+                usuarioRoleRepository.flush();
+                usuario.setRoles(salvarRoles(usuario, roles, agora));
+            }
             usuarioRepository.flush();
-            usuario.setRoles(salvarRoles(usuario, roles, agora));
         } catch (DataIntegrityViolationException falha) {
             throw traduzirConflitoLogin(falha);
         }

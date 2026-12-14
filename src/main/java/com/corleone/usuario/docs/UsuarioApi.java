@@ -31,7 +31,7 @@ public interface UsuarioApi {
     ResponseEntity<UsuarioResponse> criar(UsuarioRequest request);
 
     @Operation(summary = "Atualizar usuário",
-            description = "Atualiza login, funcionário e papéis. Omitir a senha preserva o hash atual.")
+            description = "Atualiza login e funcionário. Omitir a senha preserva o hash atual. Omitir papéis preserva os vínculos; lista vazia remove todos.")
     @ApiResponse(responseCode = "200", description = "Usuário atualizado.",
             content = @Content(schema = @Schema(implementation = UsuarioResponse.class)))
     @ApiResponse(responseCode = "400", description = "Dados inválidos ou papéis repetidos.", content = @Content)
