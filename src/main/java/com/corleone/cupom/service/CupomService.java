@@ -57,7 +57,9 @@ public class CupomService {
 
         validator.validarCodigoDuplicado(request.getCodigo(), id);
 
-        validator.validarPeriodo(request.getDataInicio(), request.getDataFim());
+        var dataInicio = request.getDataInicio() != null ? request.getDataInicio() : cupom.getDataInicio();
+        var dataFim = request.getDataFim() != null ? request.getDataFim() : cupom.getDataFim();
+        validator.validarPeriodo(dataInicio, dataFim);
 
         validator.validarValorMinimo(request.getValorMinimo());
 
