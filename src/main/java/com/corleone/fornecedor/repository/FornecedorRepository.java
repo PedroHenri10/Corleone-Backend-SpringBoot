@@ -16,4 +16,6 @@ public interface FornecedorRepository extends JpaRepository<Fornecedor, Integer>
 
     boolean existsByForEmailIgnoreCase(String email);
 
+    boolean existsByEndereco_Id(Integer enderecoId);
+
 }
