@@ -6,7 +6,10 @@ import com.corleone.usuario.dto.UsuarioResponse;
 import com.corleone.usuario.dto.UsuarioResumoResponse;
 import com.corleone.usuario.entity.Usuario;
 import com.corleone.usuario.entity.UsuarioRole;
-import org.mapstruct.*;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.NullValuePropertyMappingStrategy;
 
 import java.util.List;
 
@@ -17,6 +20,7 @@ public interface UsuarioMapper {
     @Mapping(target = "dataCriacao", ignore = true)
     @Mapping(target = "dataAtualizacao", ignore = true)
     @Mapping(target = "ativo", constant = "true")
+    @Mapping(target = "senha", ignore = true)
     @Mapping(target = "funcionario", source = "funcionario")
     @Mapping(target = "roles", ignore = true)
     Usuario toEntity(UsuarioRequest request, Funcionario funcionario);
@@ -38,18 +42,20 @@ public interface UsuarioMapper {
     @Mapping(target = "dataCriacao", ignore = true)
     @Mapping(target = "dataAtualizacao", ignore = true)
     @Mapping(target = "ativo", ignore = true)
+    @Mapping(target = "senha", ignore = true)
     @Mapping(target = "roles", ignore = true)
     @Mapping(target = "funcionario", source = "funcionario")
     void updateEntity(@MappingTarget Usuario usuario, UsuarioRequest request, Funcionario funcionario);
 
     default List<String> mapRoles(List<UsuarioRole> usuarioRoles) {
-
         if (usuarioRoles == null) {
             return List.of();
         }
 
         return usuarioRoles.stream()
-                .map(ur -> ur.getRole().getNome())
+                .map(UsuarioRole::getRole)
+                .filter(role -> role != null && role.getNome() != null)
+                .map(role -> role.getNome())
                 .toList();
     }
 }
