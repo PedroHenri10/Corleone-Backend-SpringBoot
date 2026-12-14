@@ -11,7 +11,8 @@ public interface CaixaRepository extends JpaRepository<Caixa, Integer>, JpaSpeci
 
     Optional<Caixa> findFirstByStatusOrderByDataAberturaDesc(StatusCaixa status);
 
-    Optional<Caixa> findFirstByFuncionarioIdAndStatusOrderByDataAberturaDesc(Integer funcionarioId, StatusCaixa status);
+    Optional<Caixa> findFirstByFuncionario_FunIdAndStatusOrderByDataAberturaDesc(Integer funcionarioId,
+                                                                                  StatusCaixa status);
 
-    boolean existsByFuncionarioIdAndStatus(Integer funcionarioId, StatusCaixa status);
+    boolean existsByFuncionario_FunIdAndStatus(Integer funcionarioId, StatusCaixa status);
 }

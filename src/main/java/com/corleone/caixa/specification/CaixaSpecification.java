@@ -12,7 +12,7 @@ public class CaixaSpecification {
                 funcionarioId == null
                         ? null
                         : cb.equal(
-                        root.get("funcionario").get("id"),
+                        root.get("funcionario").get("funId"),
                         funcionarioId
                 );
     }

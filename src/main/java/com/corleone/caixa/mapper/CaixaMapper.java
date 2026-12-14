@@ -48,6 +48,7 @@ public interface CaixaMapper {
     @Mapping(target = "funcionario", source = "funcionario")
     @Mapping(target = "pedido", source = "pedido")
     @Mapping(target = "pagamento", source = "pagamento")
+    @Mapping(target = "tipo", source = "request.tipo")
     @Mapping(target = "data", ignore = true)
     LancamentoCaixa toEntity(LancamentoCaixaRequest request, Caixa caixa, Funcionario funcionario, Pedido pedido, Pagamento pagamento);
 

@@ -17,7 +17,7 @@ public class LancamentoCaixaSpecification {
     public static Specification<LancamentoCaixa> funcionarioId(Integer funcionarioId) {
 
         return (root, query, cb) ->
-                funcionarioId == null ? null : cb.equal(root.get("funcionario").get("id"), funcionarioId);
+                funcionarioId == null ? null : cb.equal(root.get("funcionario").get("funId"), funcionarioId);
     }
 
     public static Specification<LancamentoCaixa> pedidoId(Integer pedidoId) {

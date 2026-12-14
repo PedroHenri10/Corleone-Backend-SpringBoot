@@ -32,7 +32,7 @@ public class CaixaValidator {
     }
 
     public void validarFuncionarioSemCaixaAberto(Integer funcionarioId) {
-        if (repository.existsByFuncionarioIdAndStatus(funcionarioId, StatusCaixa.ABERTO)) {
+        if (repository.existsByFuncionario_FunIdAndStatus(funcionarioId, StatusCaixa.ABERTO)) {
             throw new BusinessException(ErrorEnum.CAIXA_JA_ABERTO);
         }
     }
