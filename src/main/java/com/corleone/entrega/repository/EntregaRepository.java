@@ -14,4 +14,6 @@ public interface EntregaRepository extends JpaRepository<Entrega, Integer>, JpaS
 
     List<Entrega> findAllByStatus(StatusEntrega status);
 
+    boolean existsByEndereco_Id(Integer enderecoId);
+
 }

@@ -39,7 +39,7 @@ public final class EntregaSpecification {
 
                 ObjectUtils.isEmpty(entregadorId)
                         ? null
-                        : builder.equal(root.get("entregador").get("id"), entregadorId);
+                        : builder.equal(root.get("entregador").get("funId"), entregadorId);
 
     }
 

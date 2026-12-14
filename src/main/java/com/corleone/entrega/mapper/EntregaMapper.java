@@ -32,6 +32,16 @@ public interface EntregaMapper {
     @Mapping(target = "entregador", source = "entregador.funNome")
     EntregaResumoResponse toResumoResponse(Entrega entrega);
 
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "pedido", ignore = true)
+    @Mapping(target = "entregador", ignore = true)
+    @Mapping(target = "endereco", ignore = true)
+    @Mapping(target = "taxa", ignore = true)
+    @Mapping(target = "distancia", ignore = true)
+    @Mapping(target = "previsaoMinutos", ignore = true)
+    @Mapping(target = "dataSaida", ignore = true)
+    @Mapping(target = "dataEntrega", ignore = true)
+    @Mapping(target = "observacao", ignore = true)
     void updateEntity(AtualizarStatusEntregaRequest request, @MappingTarget Entrega entrega);
 
 }
