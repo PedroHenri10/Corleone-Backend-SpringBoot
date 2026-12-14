@@ -16,6 +16,7 @@ public interface IngredienteMapper {
     @Mapping(target = "unidade", source = "request.unidade")
     @Mapping(target = "custoUnitario", source = "request.custoUnitario")
     @Mapping(target = "estoqueMinimo", source = "request.estoqueMinimo")
+    @Mapping(target = "produtos", ignore = true)
     Ingrediente toEntity(IngredienteRequest request);
 
     @Mapping(target = "id", source = "id")
@@ -44,6 +45,7 @@ public interface IngredienteMapper {
     @Mapping(target = "unidade", source = "request.unidade")
     @Mapping(target = "custoUnitario", source = "request.custoUnitario")
     @Mapping(target = "estoqueMinimo", source = "request.estoqueMinimo")
+    @Mapping(target = "produtos", ignore = true)
     void updateEntity(@MappingTarget Ingrediente ingrediente, IngredienteRequest request);
 
 }
