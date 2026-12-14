@@ -27,7 +27,7 @@ public final class MovimentoIngredienteSpecification {
 
             if (filtro.getFuncionarioId() != null) {
                 predicates.add(builder.equal(
-                        root.get("funcionario").get("id"),
+                        root.get("funcionario").get("funId"),
                         filtro.getFuncionarioId()));
             }
 

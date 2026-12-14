@@ -21,8 +21,8 @@ public interface EstoqueMapper {
 
     @Mapping(target = "produtoId", source = "produto.id")
     @Mapping(target = "produto", source = "produto.nome")
-    @Mapping(target = "funcionarioId", source = "funcionario.id")
-    @Mapping(target = "funcionario", source = "funcionario.nome")
+    @Mapping(target = "funcionarioId", source = "funcionario.funId")
+    @Mapping(target = "funcionario", source = "funcionario.funNome")
     EstoqueResponse toResponse(Estoque estoque);
 
     @Mapping(target = "produto", source = "produto.nome")
@@ -41,8 +41,8 @@ public interface EstoqueMapper {
 
     @Mapping(target = "ingredienteId", source = "ingrediente.id")
     @Mapping(target = "ingrediente", source = "ingrediente.nome")
-    @Mapping(target = "funcionarioId", source = "funcionario.id")
-    @Mapping(target = "funcionario", source = "funcionario.nome")
+    @Mapping(target = "funcionarioId", source = "funcionario.funId")
+    @Mapping(target = "funcionario", source = "funcionario.funNome")
     MovimentoIngredienteResponse toResponse(MovimentoIngrediente movimento);
 
     @Mapping(target = "ingrediente", source = "ingrediente.nome")

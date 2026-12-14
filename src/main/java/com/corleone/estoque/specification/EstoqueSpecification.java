@@ -24,7 +24,7 @@ public final class EstoqueSpecification {
             }
 
             if (filtro.getFuncionarioId() != null) {
-                predicates.add(builder.equal(root.get("funcionario").get("id"), filtro.getFuncionarioId()));
+                predicates.add(builder.equal(root.get("funcionario").get("funId"), filtro.getFuncionarioId()));
             }
 
             if (filtro.getTipo() != null) {
