@@ -529,6 +529,11 @@ public enum ErrorEnum {
             HttpStatus.UNPROCESSABLE_CONTENT,
             2092,
             "A quantidade da entrada ou da saída deve ser maior que zero."
+    ),
+    ROLE_INATIVA(
+            HttpStatus.UNPROCESSABLE_CONTENT,
+            2093,
+            "Uma ou mais roles informadas estão inativas."
     );
 
     private final HttpStatus httpStatus;

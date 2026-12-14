@@ -12,7 +12,10 @@ import com.corleone.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 @Component
 @RequiredArgsConstructor
@@ -23,38 +26,56 @@ public class UsuarioValidator {
     private final RoleRepository roleRepository;
 
     public Usuario validarUsuario(Integer id) {
-
-        return usuarioRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException(ErrorEnum.USUARIO_NAO_ENCONTRADO));
+        return usuarioRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorEnum.USUARIO_NAO_ENCONTRADO));
     }
 
     public Funcionario validarFuncionario(Integer id) {
+        return funcionarioRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorEnum.FUNCIONARIO_NAO_ENCONTRADO));
+    }
 
-        return funcionarioRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException(ErrorEnum.FUNCIONARIO_NAO_ENCONTRADO));
+    public Funcionario validarFuncionarioAtivo(Integer id) {
+        Funcionario funcionario = validarFuncionario(id);
+        if (!Boolean.TRUE.equals(funcionario.getFunAtivo())) {
+            throw new BusinessException(ErrorEnum.FUNCIONARIO_INATIVO);
+        }
+        return funcionario;
     }
 
     public void validarLoginCadastro(String login) {
-
-        if (usuarioRepository.existsByLogin(login)) {
+        if (usuarioRepository.existsByLoginIgnoreCase(login)) {
             throw new BusinessException(ErrorEnum.LOGIN_JA_CADASTRADO);
         }
     }
 
     public void validarLoginAtualizacao(Integer id, String login) {
-
-        if (usuarioRepository.existsByLoginAndIdNot(login, id)) {
+        if (usuarioRepository.existsByLoginIgnoreCaseAndIdNot(login, id)) {
             throw new BusinessException(ErrorEnum.LOGIN_JA_CADASTRADO);
         }
     }
 
     public List<Role> validarRoles(List<Integer> ids) {
-
-        List<Role> roles = roleRepository.findByIdIn(ids);
-
-        if (roles.size() != ids.size()) {
-            throw new ResourceNotFoundException(ErrorEnum.ROLE_NAO_ENCONTRADA);
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
         }
 
+        Set<Integer> unicos = new LinkedHashSet<>();
+        for (Integer id : ids) {
+            if (id == null || id <= 0 || !unicos.add(id)) {
+                throw new BusinessException(ErrorEnum.REQUEST_INVALIDO);
+            }
+        }
+
+        List<Role> roles = roleRepository.findByIdIn(new ArrayList<>(unicos));
+        if (roles.size() != unicos.size()) {
+            throw new ResourceNotFoundException(ErrorEnum.ROLE_NAO_ENCONTRADA);
+        }
+        for (Role role : roles) {
+            if (!Boolean.TRUE.equals(role.getAtivo())) {
+                throw new BusinessException(ErrorEnum.ROLE_INATIVA);
+            }
+        }
         return roles;
     }
-
 }
