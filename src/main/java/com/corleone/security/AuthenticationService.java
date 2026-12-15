@@ -51,15 +51,19 @@ public class AuthenticationService {
             throw new CredenciaisInvalidasException(ErrorEnum.CREDENCIAIS_INVALIDAS);
         }
 
-        auditoriaService.registrarLoginSucesso(usuario);
-
         String token = jwtService.generateAccessToken(usuario.getLogin());
         String refreshToken = jwtService.generateRefreshToken(usuario.getLogin());
+
+        auditoriaService.registrarLoginSucesso(usuario, token);
 
         return LoginResponse.builder()
                 .token(token)
                 .refreshToken(refreshToken)
                 .build();
+    }
+
+    public void logout(Usuario usuario, String accessToken) {
+        auditoriaService.registrarLogout(usuario, accessToken);
     }
 
 }

@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -111,5 +112,31 @@ public class AuthController implements AuthApi {
                                         .build())
                         .build()
         );
+    }
+
+    @Override
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(
+            @AuthenticationPrincipal UserDetails user,
+            HttpServletRequest request
+    ) {
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        Usuario usuario = usuarioRepository
+                .findByLoginAndAtivoTrue(user.getUsername())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorEnum.USUARIO_NAO_ENCONTRADO));
+
+        authenticationService.logout(usuario, extrairBearer(request));
+        return ResponseEntity.noContent().build();
+    }
+
+    private String extrairBearer(HttpServletRequest request) {
+        String authorization = request.getHeader("Authorization");
+        if (authorization == null || !authorization.startsWith("Bearer ")) {
+            return null;
+        }
+        return authorization.substring(7);
     }
 }

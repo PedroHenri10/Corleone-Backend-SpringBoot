@@ -1,5 +1,6 @@
 package com.corleone.security;
 
+import com.corleone.auditoria.service.AuditoriaService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,11 +20,13 @@ public class JwtFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
 
     private final UserDetailsServiceImpl userDetailsService;
+    private final AuditoriaService auditoriaService;
 
-    public JwtFilter(JwtService jwtService, UserDetailsServiceImpl userDetailsService
+    public JwtFilter(JwtService jwtService, UserDetailsServiceImpl userDetailsService, AuditoriaService auditoriaService
     ) {
         this.jwtService = jwtService;
         this.userDetailsService = userDetailsService;
+        this.auditoriaService = auditoriaService;
     }
 
     @Override
@@ -39,7 +42,8 @@ public class JwtFilter extends OncePerRequestFilter {
 
         String token = authorizationHeader.substring(7);
 
-        if (!jwtService.isTokenValid(token)) {filterChain.doFilter(request, response);
+        if (!jwtService.isTokenValid(token) || auditoriaService.sessaoRevogada(token)) {
+            filterChain.doFilter(request, response);
             return;
         }
 
