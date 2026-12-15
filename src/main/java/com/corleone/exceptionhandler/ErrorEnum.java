@@ -534,6 +534,11 @@ public enum ErrorEnum {
             HttpStatus.UNPROCESSABLE_CONTENT,
             2093,
             "Uma ou mais roles informadas estão inativas."
+    ),
+    DASHBOARD_PERIODO_INVALIDO(
+            HttpStatus.BAD_REQUEST,
+            2094,
+            "O período do dashboard é inválido. Informe início e fim com início menor que o fim, no máximo 366 dias."
     );
 
     private final HttpStatus httpStatus;
