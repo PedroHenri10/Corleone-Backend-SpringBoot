@@ -1,4 +1,7 @@
 package com.corleone.auditoria.repository;
 
-public interface LogSistemaRepository {
+import com.corleone.auditoria.entity.LogSistema;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface LogSistemaRepository extends JpaRepository<LogSistema, Integer> {
 }
