@@ -1,5 +1,6 @@
 package com.corleone.security;
 
+import com.corleone.auditoria.service.AuditoriaService;
 import com.corleone.auth.dto.LoginRequest;
 import com.corleone.auth.dto.LoginResponse;
 import com.corleone.exception.CredenciaisInvalidasException;
@@ -15,22 +16,30 @@ public class AuthenticationService {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final AuditoriaService auditoriaService;
 
     public AuthenticationService(
             UsuarioRepository usuarioRepository,
             PasswordEncoder passwordEncoder,
-            JwtService jwtService
+            JwtService jwtService,
+            AuditoriaService auditoriaService
     ) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.auditoriaService = auditoriaService;
     }
 
     public LoginResponse login(LoginRequest request) {
 
         Usuario usuario = usuarioRepository
                 .findByLoginAndAtivoTrue(request.getUsername())
-                .orElseThrow(() -> new CredenciaisInvalidasException(ErrorEnum.CREDENCIAIS_INVALIDAS));
+                .orElse(null);
+
+        if (usuario == null) {
+            auditoriaService.registrarLoginFalha(request.getUsername());
+            throw new CredenciaisInvalidasException(ErrorEnum.CREDENCIAIS_INVALIDAS);
+        }
 
         boolean senhaValida = passwordEncoder.matches(
                 request.getPassword(),
@@ -38,8 +47,11 @@ public class AuthenticationService {
         );
 
         if (!senhaValida) {
+            auditoriaService.registrarLoginFalha(request.getUsername());
             throw new CredenciaisInvalidasException(ErrorEnum.CREDENCIAIS_INVALIDAS);
         }
+
+        auditoriaService.registrarLoginSucesso(usuario);
 
         String token = jwtService.generateAccessToken(usuario.getLogin());
         String refreshToken = jwtService.generateRefreshToken(usuario.getLogin());
