@@ -17,15 +17,15 @@ import java.math.BigDecimal;
 @Schema(description = "Vendas por forma de pagamento do pedido (cadastro pagamento). Não usa lançamentos de caixa.")
 public class VendasPorPagamentoResponse {
 
-    @Schema(example = "1")
+    @Schema(description = "Identificador da forma de pagamento.", example = "1")
     private Integer pagamentoId;
 
-    @Schema(example = "PIX")
+    @Schema(description = "Nome da forma de pagamento.", example = "PIX")
     private String pagamento;
 
-    @Schema(example = "15")
+    @Schema(description = "Quantidade de pedidos FINALIZADOS com essa forma.", example = "15")
     private Long quantidadePedidos;
 
-    @Schema(example = "680.00")
+    @Schema(description = "Soma de ped_total desses pedidos.", example = "680.00")
     private BigDecimal valorTotal;
 }

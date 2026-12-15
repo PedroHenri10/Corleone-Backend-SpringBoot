@@ -17,10 +17,10 @@ import java.math.BigDecimal;
 @Schema(description = "Produto mais vendido em pedidos FINALIZADOS do período.")
 public class ProdutoMaisVendidoResponse {
 
-    @Schema(example = "1")
+    @Schema(description = "Identificador do produto.", example = "1")
     private Integer produtoId;
 
-    @Schema(example = "Pizza Calabresa")
+    @Schema(description = "Nome do produto.", example = "Pizza Calabresa")
     private String produto;
 
     @Schema(description = "Soma das quantidades dos itens.", example = "35.000")

@@ -16,9 +16,9 @@ import lombok.Setter;
 @Schema(description = "Quantidade de pedidos por status no período filtrado (data de criação).")
 public class PedidosPorStatusResponse {
 
-    @Schema(example = "FINALIZADO")
+    @Schema(description = "Status do pedido.", example = "FINALIZADO")
     private StatusPedido status;
 
-    @Schema(example = "10")
+    @Schema(description = "Quantidade de pedidos com esse status.", example = "10")
     private Long quantidade;
 }

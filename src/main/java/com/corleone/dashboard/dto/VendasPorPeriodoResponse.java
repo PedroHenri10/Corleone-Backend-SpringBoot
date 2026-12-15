@@ -17,12 +17,12 @@ import java.math.BigDecimal;
 @Schema(description = "Vendas de pedidos FINALIZADOS agrupadas. Rótulo diário yyyy-MM-dd, semanal yyyy-Www, mensal yyyy-MM.")
 public class VendasPorPeriodoResponse {
 
-    @Schema(example = "2026-03-15")
+    @Schema(description = "Rótulo do agrupamento: yyyy-MM-dd, yyyy-Www ou yyyy-MM.", example = "2026-03-15")
     private String periodo;
 
-    @Schema(example = "8")
+    @Schema(description = "Quantidade de pedidos FINALIZADOS no agrupamento.", example = "8")
     private Long quantidadePedidos;
 
-    @Schema(example = "420.00")
+    @Schema(description = "Soma de ped_total no agrupamento.", example = "420.00")
     private BigDecimal valorTotal;
 }

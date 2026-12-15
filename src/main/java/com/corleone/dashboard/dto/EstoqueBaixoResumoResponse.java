@@ -17,15 +17,15 @@ import java.math.BigDecimal;
 @Schema(description = "Produto com saldo atual menor ou igual ao estoque mínimo cadastrado.")
 public class EstoqueBaixoResumoResponse {
 
-    @Schema(example = "3")
+    @Schema(description = "Identificador do produto.", example = "3")
     private Integer produtoId;
 
-    @Schema(example = "Refrigerante 2L")
+    @Schema(description = "Nome do produto.", example = "Refrigerante 2L")
     private String produto;
 
-    @Schema(example = "2.000")
+    @Schema(description = "Saldo atual em estoque.", example = "2.000")
     private BigDecimal quantidadeAtual;
 
-    @Schema(example = "5.000")
+    @Schema(description = "Estoque mínimo cadastrado no produto.", example = "5.000")
     private BigDecimal estoqueMinimo;
 }
