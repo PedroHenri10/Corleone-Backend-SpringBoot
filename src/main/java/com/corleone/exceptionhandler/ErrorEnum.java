@@ -539,6 +539,11 @@ public enum ErrorEnum {
             HttpStatus.BAD_REQUEST,
             2094,
             "O período do dashboard é inválido. Informe início e fim com início menor que o fim, no máximo 366 dias."
+    ),
+    AUDITORIA_NAO_ENCONTRADA(
+            HttpStatus.NOT_FOUND,
+            2095,
+            "Registro de auditoria não encontrado."
     );
 
     private final HttpStatus httpStatus;
