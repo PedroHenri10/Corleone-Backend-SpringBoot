@@ -12,21 +12,21 @@ import java.time.LocalDateTime;
 @Schema(description = "Filtros do log de auditoria. Todos opcionais.")
 public class LogSistemaFilter {
 
-    @Schema(example = "1")
+    @Schema(description = "Usuário que originou a ação.", example = "1")
     private Integer usuarioId;
 
-    @Schema(example = "LOGIN")
+    @Schema(description = "Tipo da ação.", example = "LOGIN")
     private AcaoLog acao;
 
-    @Schema(example = "mesa")
+    @Schema(description = "Nome da tabela persistida.", example = "mesa")
     private String tabela;
 
-    @Schema(example = "10")
+    @Schema(description = "Identificador do registro na tabela.", example = "10")
     private Integer registroId;
 
-    @Schema(example = "2026-03-01T00:00:00")
+    @Schema(description = "Data inicial, inclusive.", example = "2026-03-01T00:00:00")
     private LocalDateTime dataInicial;
 
-    @Schema(example = "2026-04-01T00:00:00")
+    @Schema(description = "Data final, exclusiva.", example = "2026-04-01T00:00:00")
     private LocalDateTime dataFinal;
 }

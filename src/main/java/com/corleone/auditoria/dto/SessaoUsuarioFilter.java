@@ -9,9 +9,9 @@ import lombok.Setter;
 @Schema(description = "Filtros de sessão. Token nunca é exposto.")
 public class SessaoUsuarioFilter {
 
-    @Schema(example = "1")
+    @Schema(description = "Usuário da sessão.", example = "1")
     private Integer usuarioId;
 
-    @Schema(example = "true")
+    @Schema(description = "true lista sessões ativas; false lista encerradas; omitido lista todas.", example = "true")
     private Boolean ativa;
 }
