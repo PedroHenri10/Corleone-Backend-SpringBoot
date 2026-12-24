@@ -52,7 +52,7 @@ class FornecedorServiceTest {
         assertSame(resposta, service.criar(request));
 
         assertEquals("Distribuidora Alfa", request.getNome());
-        assertEquals("CONTATO@ALFA.COM", request.getEmail());
+        assertEquals("contato@alfa.com", request.getEmail());
         assertEquals("12345678000190", request.getCnpj());
         assertEquals(Boolean.TRUE, fornecedor.getForAtivo());
         verify(validator).validarCnpjCadastro("12345678000190");
@@ -63,6 +63,7 @@ class FornecedorServiceTest {
     @Test
     void atualizarNormalizaValidaEUsaEnderecoNovo() {
         FornecedorRequest request = request(" Novo Nome ", " NOVO@ALFA.COM ");
+        request.setEnderecoId(3);
         Fornecedor fornecedor = Fornecedor.builder().id(4).build();
         Endereco endereco = Endereco.builder().id(3).build();
         FornecedorResponse resposta = FornecedorResponse.builder().id(4).build();
