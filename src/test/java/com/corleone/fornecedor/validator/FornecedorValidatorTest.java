@@ -84,7 +84,7 @@ class FornecedorValidatorTest {
         when(fornecedorRepository.findByForEmailIgnoreCase("a@empresa.com"))
                 .thenReturn(Optional.of(proprio));
         validator.validarEmailAtualizacao(5, "a@empresa.com");
-        verify(fornecedorRepository, never()).existsByForEmailIgnoreCase("a@empresa.com");
+        verify(fornecedorRepository).findByForEmailIgnoreCase("a@empresa.com");
     }
 
     @Test
